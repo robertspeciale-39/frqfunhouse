@@ -87,7 +87,7 @@ input[type=text]{font-family:'IBM Plex Mono';font-size:15px;padding:6px 8px;bord
 <script>
 const PHASES=[{k:'read',n:'READ PROMPT',m:3},{k:'skim',n:'SKIM SOURCES',m:7},{k:'answer',n:'ANSWER',m:35},{k:'review',n:'REVIEW',m:5}];
 const VERBS=['Identify','Describe','Determine','Explain','Write'];
-const SELFCHECK=['Every Explain answer has a reason AND specific evidence.','I cited log lines, rule numbers, IPs, permission strings or policy items.','Every Write answer is a valid command that does exactly what I described.','When asked about permissions, I covered owner, group AND others, and named the file.','Every "Other than…" clause in the prompt is respected.','No subpart is blank, and no answer hedges with two choices.'];
+const SELFCHECK=['Every Explain answer has a reason AND specific evidence.','I cited log lines, rule numbers, badge entries, IPs, MACs or policy items.','Every Write answer is a valid firewall rule that does exactly what I described.','When I used a log, I named the line or entry and the exact value (IP, port, MAC, seconds).','Every "Other than…" clause in the prompt is respected.','No subpart is blank, and no answer hedges with two choices.'];
 const topEl=document.getElementById('top'), app=document.getElementById('app');
 let S=null, TT=null;
 function briefing(){
@@ -139,7 +139,7 @@ function coach(){
   const el=document.getElementById('coach'); if(!el) return; const P=PHASES[S.phase]; let msg, alert=false;
   const inPhase=S.elapsed-S.phaseStart;
   if(P.k==='read'){ const marked=Object.keys(S.verbs).length; msg='READ: mark the task verb for each part ('+marked+'/14 marked). Target: done by 03:00 of phase time ('+fmt(inPhase)+' used).'; }
-  else if(P.k==='skim'){ msg='SKIM: click lines that look like attacks, blocks, risky permissions or weak policy. '+S.tags.length+' line(s) tagged. All six sources describe the SAME device: connect them.'; }
+  else if(P.k==='skim'){ msg='SKIM: click lines that look like attacks, blocks, held-open doors or weak policy. '+S.tags.length+' line(s) tagged. All six sources describe the SAME device: connect them.'; }
   else if(P.k==='answer'){
     const blank=S.c.parts.filter(p=>!(S.ans[p.id]||'').trim()).length;
     msg='ANSWER: '+(14-blank)+'/14 parts drafted. Budget ≈ 2:30 per part.';
@@ -167,7 +167,7 @@ function renderPhase(){
     document.querySelectorAll('select[data-p]').forEach(s=>s.onchange=()=>{if(s.value)S.verbs[s.dataset.p]=s.value;else delete S.verbs[s.dataset.p];coach();});
   } else if(P.k==='skim'){
     app.innerHTML=`<div class="main">${srcPanel()}<div class="panel"><h2>PHASE 2 · SKIM · What to tag</h2><div class="partswrap">
-    <div class="part"><div class="t"><b>Firewall rules (S1):</b> what is allowed from ALL? Where is the deny-all?<br><b>Auth log (S2):</b> many failures, one IP, seconds apart.<br><b>Firewall log (S3):</b> every BLOCK line, and which rule caused it.<br><b>Web log (S4):</b> odd characters in the URL: ' OR, UNION, &lt;script&gt;, ../<br><b>Permissions (S5):</b> who has w or x who shouldn't?<br><b>Policy (S6):</b> which item is weak and could be modified?</div></div>
+    <div class="part"><div class="t"><b>Firewall rules (S1):</b> what is allowed from ALL? Where is the deny-all?<br><b>Login log (S2):</b> many failures, one IP, seconds apart, unknown device.<br><b>Firewall log (S3):</b> every BLOCK line, and which rule caused it.<br><b>Network monitor (S4):</b> a MAC claiming someone else's IP, ICMP sent to a broadcast address, sudden traffic spikes.<br><b>Badge log (S5):</b> a door held open far longer than the others, or a denied badge.<br><b>Policy (S6):</b> which item is weak and could be modified (WPA2, beacons, split tunneling, "when possible")?</div></div>
     <div class="grouph">YOUR TAGS</div><div class="part"><div class="t" id="taglist"></div></div></div></div></div>`;
     bindTags(); const tl=()=>{document.getElementById('taglist').innerHTML=S.tags.length?S.tags.map(FH.lineLabel).join(' · '):'Click lines on the left to tag them.';};
     tl(); document.querySelectorAll('.ln').forEach(el=>el.addEventListener('click',tl));
@@ -175,7 +175,7 @@ function renderPhase(){
     app.innerHTML=`<div class="main">${srcPanel()}<div class="panel"><h2>${P.k==='answer'?'PHASE 3 · ANSWER · Label every subpart · cite your evidence':'PHASE 4 · REVIEW · Launch checklist'}</h2><div class="partswrap">
     ${P.k==='review'?`<div id="checklist">${SELFCHECK.map((q,i)=>`<label class="check"><input type="checkbox" data-i="${i}" ${S.checks[i]?'checked':''}> <span>${q}</span></label>`).join('')}</div>`:''}
     ${groups().map(g=>`<div class="grouph">PART ${g}</div>`+c.parts.filter(p=>p.group===g).map(p=>`<div class="part" id="pt-${p.id}"><div class="hd"><span>${p.label} · ${p.verb}</span><span class="tm" id="tm-${p.id}"></span></div>
-     <div class="t">${hl(p.text,p.verb)}</div><textarea data-p="${p.id}" class="${p.verb==='Write'?'cmd':''}" placeholder="${p.verb==='Write'?'chmod …':'Your answer'}">${FH.esc(S.ans[p.id]||'')}</textarea>
+     <div class="t">${hl(p.text,p.verb)}</div><textarea data-p="${p.id}" class="${p.verb==='Write'?'cmd':''}" placeholder="${p.verb==='Write'?'ALLOW inbound TCP port … from …':'Your answer'}">${FH.esc(S.ans[p.id]||'')}</textarea>
      ${P.k==='review'?`<div class="flag" id="fl-${p.id}">${flagsHTML(p)}</div>`:''}</div>`).join('')).join('')}</div></div></div>`;
     bindTags();
     document.querySelectorAll('textarea[data-p]').forEach(t=>{
@@ -192,27 +192,22 @@ function runChecks(p,text){
   const t=(text||'').trim(), low=t.toLowerCase(), out=[];
   if(!t){return [{ok:false,m:'Blank. A blank part can never earn its point.'}];}
   for(const ch of p.checks||[]){
-    if(ch.k==='reason'){const ok=/\b(because|since|so that|so |which|this (means|prevents|protects|ensures|reduces|helps|stops|keeps)|prevent|protect|reduc|ensur|therefore|as a result)/i.test(t)&&t.split(/\s+/).length>=10;
+    if(ch.k==='reason'){const ok=/\b(because|since|so that|so |which|this (means|prevents|protects|ensures|reduces|helps|stops|keeps)|prevent|protect|reduc|ensur|therefore|as a result|suggest|indicat|likely|means)/i.test(t)&&t.split(/\s+/).length>=10;
       out.push({ok,m:ok?'Gives a reason.':'Explain needs a reason: add a "because…" that says HOW or WHY.'});}
-    else if(ch.k==='cite'){const ok=/\b(line|lines|row|rule|item|source)s?\s*\d/i.test(t)||/\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b/.test(t);
-      out.push({ok,m:ok?'Cites specific evidence.':'No line, rule, item or IP cited. Point to the exact evidence.'});}
+    else if(ch.k==='cite'){const ok=/\b(line|lines|row|rule|item|entry|entries|source)s?\s*\d/i.test(t)||/\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b/.test(t);
+      out.push({ok,m:ok?'Cites specific evidence.':'No line, rule, entry, item or IP cited. Point to the exact evidence.'});}
     else if(ch.k==='any'||ch.k==='has'){const ok=ch.any.some(a=>low.includes(a));out.push({ok,m:ok?'Key detail present.':ch.msg});}
     else if(ch.k==='not'){const bad=ch.any.filter(a=>low.includes(a));out.push({ok:!bad.length,m:bad.length?ch.msg+' (found: '+bad.join(', ').trim()+')':'No hedge or banned answer detected.'});}
-    else if(ch.k==='file'){const f=Object.keys(S.c.files).filter(f=>low.includes(f.toLowerCase()));out.push({ok:f.length>0,m:f.length?'Names the file ('+f.join(', ')+').':'Name the file. Missing file names cost the point.'});}
-    else if(ch.k==='chmod'){
-      const lines=t.split(/\n/).map(s=>s.trim()).filter(s=>/^(sudo\s+)?chmod\b/.test(s)).join('\n');
-      if(!lines){out.push({ok:false,m:'No chmod command found. Start the line with chmod.'});continue;}
-      const r=FH.runChmod(lines,S.c.files);
+    else if(ch.k==='fwrule'){
+      const line=t.split(/\n/).map(x=>x.trim()).find(x=>/^(rule\s*\d+\s*[:.\-]?\s*)?(allow|deny)\b/i.test(x));
+      if(!line){out.push({ok:false,m:'No rule found. Start the line with ALLOW or DENY.'});continue;}
+      const r=FH.parseRule(line);
       if(!r.ok){out.push({ok:false,m:r.error});continue;}
-      Object.entries(r.changed).forEach(([f,v])=>{
-        const b=FH.permToNums(v.before), a=FH.permToNums(v.after);
-        const restrict=a.every((x,i)=>(x&~b[i])===0)&&v.after!==v.before;
-        const msg=f+': -'+v.before+' → -'+v.after+'. ';
-        if(v.after==='---------') out.push({ok:false,m:msg+'That removes ALL permissions, which the prompt ruled out.'});
-        else if(a[0]===0) out.push({ok:false,m:msg+'The owner loses all access. Readers did not credit that.'});
-        else if(!restrict) out.push({ok:false,m:msg+(v.after===v.before?'Nothing changed: did you remove a permission the file doesn\'t have?':'This GRANTS access instead of restricting it.')});
-        else out.push({ok:true,m:msg+'Valid syntax and it restricts access. Make sure it matches your C (ii).'});
-      });
+      const hit=(S.c.blocked||[]).find(cn=>FH.ruleMatches(r,cn));
+      if(r.action!=='ALLOW') out.push({ok:false,m:FH.ruleText(r)+'. A DENY rule cannot allow the blocked connection.'});
+      else if(!hit) out.push({ok:false,m:FH.ruleText(r)+'. This rule does not match either blocked connection in Source 3 (check the port, source and direction).'});
+      else if(r.src==='ALL'&&r.port==='ALL') out.push({ok:false,m:'This allows all traffic on all ports, which the prompt ruled out.'});
+      else out.push({ok:true,m:FH.ruleText(r)+'. Valid syntax and it allows '+hit.src+' on port '+hit.port+'. Make sure it matches your D (ii).'});
     }
   }
   return out;

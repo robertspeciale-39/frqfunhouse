@@ -7,11 +7,14 @@ Five games that teach the AP Cybersecurity free-response question (Device Securi
 | `index.html` | Splash page (the fairground) |
 | `reading-room/` | Point / No Point: score sample answers like an AP Reader |
 | `evidence-locker/` | Evidence Locker: pin source lines, build claim + reasoning |
-| `verb-lock/` | Verb Lock: task-verb game show + chmod lightning rounds |
+| `verb-lock/` | Verb Lock: task-verb game show + firewall-rule lightning rounds |
 | `trap-door/` | Trap Door: 12 chambers of classic point-killers |
 | `mission-clock/` | Mission Clock: full timed FRQ with pacing coach + PDF report |
 | `shared/cases.js` | The two practice device cases (sources, parts A–E, rules, model answers) |
-| `shared/common.js` | Helpers (chmod checker, saving, source rendering) |
+| `shared/common.js` | Helpers (firewall-rule checker, saving, source rendering) |
+
+## Content scope
+All games currently use Units 1–3 only (Introduction to Security, Securing Spaces, Securing Networks). Add Unit 4–5 sources and items after those units are taught. Keep answer options close in length so the longest answer is not a giveaway: run `node tools/length-audit.js` after editing question banks.
 
 ## Deploy
 Upload the whole folder to one GitHub repo and import it into Vercel as a static site (no build step, framework "Other"). Keep the folder structure: the games load `../shared/*.js`.

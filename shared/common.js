@@ -1,4 +1,4 @@
-/* FRQ Funhouse — shared helpers (storage, chmod checker, misc) */
+/* FRQ Funhouse — shared helpers (storage, firewall-rule checker, misc) */
 (function () {
   const FH = {};
 
@@ -27,76 +27,34 @@
   };
   FH.today = function () { return new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }); };
 
-  /* ---------- permissions ---------- */
-  // 'rw-r--r--' -> [6,4,4]
-  FH.permToNums = function (p) {
-    const n = [];
-    for (let i = 0; i < 3; i++) {
-      const t = p.substr(i * 3, 3);
-      n.push((t[0] === 'r' ? 4 : 0) + (t[1] === 'w' ? 2 : 0) + (t[2] === 'x' ? 1 : 0));
-    }
-    return n;
+  /* ---------- firewall rules (Topic 3.4.D) ---------- */
+  // Parses: "ALLOW inbound TCP port 8443 from 10.20.0.31"  (optional "Rule 3:" prefix)
+  // Returns { ok, action, dir, proto, port, src } or { ok:false, error }
+  FH.parseRule = function (input) {
+    const t = String(input).trim().replace(/[\u2018\u2019\u201C\u201D"';]/g, '').replace(/\s+/g, ' ');
+    if (!t) return { ok: false, error: 'No rule entered.' };
+    const m = t.match(/^(?:rule\s*\d+\s*[:.\-]?\s*)?(allow|deny)\s+(inbound|outbound)\s+(?:(tcp|udp|icmp|all)\s+)?port\s+(\d{1,5}|all)\s+from\s+(all|any|\d{1,3}(?:\.\d{1,3}){3}(?:\/\d{1,2})?)$/i);
+    if (!m) return { ok: false, error: 'Use the format: ALLOW inbound TCP port 443 from ALL (action, direction, protocol, port, source).' };
+    const src = m[5].toUpperCase() === 'ANY' ? 'ALL' : m[5].toUpperCase();
+    if (src !== 'ALL' && src.split(/[./]/).slice(0, 4).some(o => +o > 255)) return { ok: false, error: 'That source IP is not a valid address.' };
+    return { ok: true, action: m[1].toUpperCase(), dir: m[2].toLowerCase(), proto: (m[3] || 'ALL').toUpperCase(), port: m[4].toUpperCase(), src: src };
   };
-  FH.numsToPerm = function (n) {
-    return n.map(v => (v & 4 ? 'r' : '-') + (v & 2 ? 'w' : '-') + (v & 1 ? 'x' : '-')).join('');
+  function ipNum(ip) { return ip.split('.').reduce((a, o) => a * 256 + (+o), 0); }
+  FH.srcMatches = function (ruleSrc, ip) {
+    if (ruleSrc === 'ALL') return true;
+    if (!ruleSrc.includes('/')) return ruleSrc === ip;
+    const [net, bits] = ruleSrc.split('/'); const b = +bits; if (b === 0) return true;
+    const mask = Math.pow(2, 32) - Math.pow(2, 32 - b);
+    return Math.floor(ipNum(net) / Math.pow(2, 32 - b)) === Math.floor(ipNum(ip) / Math.pow(2, 32 - b)) && mask > 0;
   };
-
-  /*
-   * Run one or more chmod commands against a map of {filename: 'rwxr-x---'}.
-   * Accepts: chmod 640 file | sudo chmod go-r file | chmod u+x,g-w file
-   * Several commands may be separated by newlines, ';' or '&&'.
-   * Returns { ok, error, changed: {file: {before, after}} }
-   */
-  FH.runChmod = function (input, files) {
-    const state = {};
-    Object.keys(files).forEach(f => state[f] = FH.permToNums(files[f]));
-    const changed = {};
-    const cmds = String(input).replace(/[‘’“”`"']/g, '').split(/\n|;|&&|\band then\b|\bthen\b/i)
-      .map(s => s.trim()).filter(Boolean);
-    if (!cmds.length) return { ok: false, error: 'No command entered.' };
-    for (const raw of cmds) {
-      const tok = raw.split(/\s+/);
-      if (tok[0] === 'sudo') tok.shift();
-      if (tok[0] !== 'chmod') return { ok: false, error: 'Each command must start with chmod (sudo is optional): "' + raw + '"' };
-      if (tok.length < 3) return { ok: false, error: 'chmod needs a mode and a file name: "' + raw + '"' };
-      const mode = tok[1];
-      const targets = tok.slice(2);
-      for (const f of targets) {
-        if (!(f in state)) return { ok: false, error: 'File "' + f + '" is not in the listing.' };
-        const before = FH.numsToPerm(state[f]);
-        if (/^[0-7]{3}$/.test(mode)) {
-          state[f] = mode.split('').map(Number);
-        } else {
-          const clauses = mode.split(',');
-          for (const c of clauses) {
-            const m = c.match(/^([ugoa]*)([+\-=])([rwx]*)$/);
-            if (!m) return { ok: false, error: 'Mode "' + mode + '" is not valid chmod syntax (try 640 or g-r).' };
-            const who = (m[1] || 'a').replace('a', 'ugo');
-            const bits = (m[3].includes('r') ? 4 : 0) + (m[3].includes('w') ? 2 : 0) + (m[3].includes('x') ? 1 : 0);
-            ['u', 'g', 'o'].forEach((w, i) => {
-              if (!who.includes(w)) return;
-              if (m[2] === '+') state[f][i] |= bits;
-              else if (m[2] === '-') state[f][i] &= ~bits;
-              else state[f][i] = bits;
-            });
-          }
-        }
-        if (!changed[f]) changed[f] = { before: before };
-        changed[f].after = FH.numsToPerm(state[f]);
-      }
-    }
-    return { ok: true, changed: changed };
+  // conn = { src:'10.20.0.31', port:8443, proto:'TCP', dir:'inbound' }
+  FH.ruleMatches = function (rule, conn) {
+    return rule.dir === (conn.dir || 'inbound') &&
+      (rule.port === 'ALL' || +rule.port === conn.port) &&
+      (rule.proto === 'ALL' || rule.proto === conn.proto) &&
+      FH.srcMatches(rule.src, conn.src);
   };
-
-  // describe 'rw-r-----' as plain English
-  FH.describePerm = function (p) {
-    const names = ['Owner', 'Group', 'Others'];
-    return names.map((n, i) => {
-      const t = p.substr(i * 3, 3); const parts = [];
-      if (t[0] === 'r') parts.push('read'); if (t[1] === 'w') parts.push('write'); if (t[2] === 'x') parts.push('execute');
-      return n + ': ' + (parts.length ? parts.join(', ') : 'none');
-    }).join(' · ');
-  };
+  FH.ruleText = function (r) { return r.action + ' ' + r.dir + ' ' + r.proto + ' port ' + r.port + ' from ' + r.src; };
 
   /* ---------- source rendering (used by Evidence Locker + Mission Clock) ---------- */
   // returns HTML for one source; each line/row gets data-line="S2-4"
@@ -122,7 +80,7 @@
 
   FH.lineLabel = function (id) {
     const [s, n] = id.split('-');
-    return 'Source ' + s.slice(1) + (s === 'S1' ? ' rule ' : s === 'S6' ? ' item ' : s === 'S5' ? ' row ' : ' line ') + n;
+    return 'Source ' + s.slice(1) + (s === 'S1' ? ' rule ' : s === 'S6' ? ' item ' : s === 'S5' ? ' entry ' : ' line ') + n;
   };
 
   window.FH = FH;
