@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Packet Parade · Midterm Mania</title>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Courier+Prime:wght@400;700&family=Lora:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE 1950s railway switchyard · IDEA the ACL is a line of track switches; packets are trains that stop at the first switch that matches
+   PICTURE the switch board with a locomotive moving down it · COLOUR yard green, brass, signal red/green, ticket cream
+   TYPE Alfa Slab One + Courier Prime + Lora · LAYOUT switch board left, departure board right, write-up below */
+:root{--yard:#1f3a28;--yard2:#2a4a33;--brass:#c9a23c;--cream:#f6efd9;--ink:#1b1a17;--go:#2f9e54;--stop:#c8372d;--wood:#5a3b1f}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Lora',serif;color:var(--cream);min-height:100vh;
+  background:repeating-linear-gradient(90deg,transparent 0 46px,#18301f 46px 52px),var(--yard)}
+a.back{position:fixed;top:10px;left:14px;color:var(--brass);font-family:'Courier Prime';font-weight:700;text-decoration:none;z-index:9}
+header{text-align:center;padding:40px 20px 6px}
+h1{font-family:'Alfa Slab One';font-size:clamp(40px,6vw,64px);color:var(--brass);letter-spacing:.03em;text-shadow:3px 3px 0 #0b1a10}
+.sub{font-family:'Courier Prime';color:#d9cfa8;margin-top:4px}
+.wrap{max-width:1260px;margin:0 auto;padding:16px 20px 40px}
+.brief{background:var(--cream);color:var(--ink);border:3px solid var(--brass);border-radius:8px;padding:14px 18px;line-height:1.55;margin-bottom:18px}
+.brief b{font-family:'Alfa Slab One';font-weight:400}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px}
+.card{background:#132a1b;border:3px solid var(--brass);border-radius:10px;padding:16px;position:relative}
+.card h2{font-family:'Alfa Slab One';font-weight:400;color:var(--brass);font-size:22px;margin-bottom:10px}
+.board{position:relative;padding-left:46px}
+.track{position:absolute;left:18px;top:0;bottom:0;width:10px;background:repeating-linear-gradient(var(--wood) 0 6px,transparent 6px 14px);border-left:3px solid var(--brass);border-right:3px solid var(--brass)}
+.loco{position:absolute;left:4px;top:0;width:38px;height:38px;font-size:28px;line-height:38px;text-align:center;transition:top .22s linear;z-index:3;filter:drop-shadow(2px 2px 0 #000)}
+.rule{display:grid;grid-template-columns:34px 76px minmax(0,1fr) 62px 74px auto;gap:6px;align-items:center;background:var(--cream);color:var(--ink);border-radius:6px;padding:7px 8px;margin-bottom:8px;
+  font-family:'Courier Prime';font-size:14.5px;border:3px solid transparent;transition:background .15s}
+.rule .n{font-family:'Alfa Slab One';font-size:18px;text-align:center}
+.rule.lit{background:#fff1b8}.rule.hitA{border-color:var(--go);background:#d7f0dc}.rule.hitD{border-color:var(--stop);background:#f6d3cf}
+.rule.unused .n:after{content:'·';color:var(--stop)}
+.act{font-weight:700;border:2px solid var(--ink);border-radius:4px;padding:3px 0;text-align:center;cursor:pointer;background:#fff}
+.act.Allow{color:var(--go)}.act.Deny{color:var(--stop)}
+select{font-family:'Courier Prime';font-size:14px;padding:3px;border:2px solid var(--ink);border-radius:4px;background:#fff;min-width:0;width:100%}
+.ctl button{font-family:'Courier Prime';font-weight:700;font-size:14px;width:30px;height:30px;border:2px solid var(--ink);border-radius:4px;background:#fff;cursor:pointer;margin-left:2px}
+.ctl button:hover{background:var(--brass)}
+.flag{grid-column:1/-1;font-size:12.5px;color:var(--stop);font-weight:700}
+.btn{font-family:'Alfa Slab One';font-size:18px;letter-spacing:.03em;padding:10px 18px;border:3px solid var(--ink);border-radius:8px;background:var(--brass);color:var(--ink);cursor:pointer;box-shadow:0 4px 0 #0b1a10;margin:4px 6px 4px 0}
+.btn:hover{background:#e3bf5a}.btn.alt{background:var(--cream)}.btn:disabled{opacity:.45;cursor:default}
+.dep{width:100%;border-collapse:collapse;font-family:'Courier Prime';font-size:14.5px;background:#0b1a10;color:#f2e6b8}
+.dep th{color:var(--brass);text-align:left;padding:6px;border-bottom:2px solid var(--brass);font-size:13px}
+.dep td{padding:7px 6px;border-bottom:1px solid #26402e}
+.dep tr.now td{background:#2b4a34}
+.tier{font-size:11.5px;color:#9fb8a5}
+.res.ok{color:#7fe39c;font-weight:700}.res.bad{color:#ff8a7d;font-weight:700}
+.meter{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.meter div{flex:1;min-width:120px;background:var(--cream);color:var(--ink);border-radius:6px;padding:8px 10px;font-family:'Courier Prime';font-size:13px}
+.meter b{display:block;font-family:'Alfa Slab One';font-weight:400;font-size:22px}
+.log{margin-top:12px;font-family:'Courier Prime';font-size:13.5px;background:var(--cream);color:var(--ink);border-radius:6px;padding:10px 12px;min-height:48px;line-height:1.5}
+.write{margin-top:20px}
+.write textarea{width:100%;min-height:150px;font-family:'Lora';font-size:16px;line-height:1.5;padding:10px;border:3px solid var(--brass);border-radius:6px;background:var(--cream);color:var(--ink)}
+.lights{display:flex;gap:10px;margin:10px 0;flex-wrap:wrap}
+.light{flex:1;min-width:180px;display:flex;gap:8px;align-items:center;background:#0b1a10;border-radius:6px;padding:8px 10px;font-family:'Courier Prime';font-size:13.5px}
+.light i{width:18px;height:18px;border-radius:50%;background:#3a3a3a;border:2px solid #000;flex:none}
+.light.on i{background:#4ee07a;box-shadow:0 0 10px #4ee07a}
+.tips{font-family:'Courier Prime';font-size:13.5px;color:#f2d98a;line-height:1.5}
+.model{display:none;margin-top:12px;background:var(--cream);color:var(--ink);border-left:6px solid var(--go);padding:12px 14px;line-height:1.55}
+.model.show{display:block}
+.prompt{background:var(--cream);color:var(--ink);border-radius:6px;padding:10px 12px;margin-bottom:10px;line-height:1.5}
+.rep{display:none;background:#fff;color:#111;padding:26px 30px;margin-top:20px;border-radius:6px}
+.rep h2{font-family:'Alfa Slab One';font-weight:400}
+.rep table{border-collapse:collapse;width:100%;margin:10px 0;font-family:'Courier Prime';font-size:14px}.rep td,.rep th{border-bottom:1px solid #ccc;padding:5px;text-align:left}
+input[type=text]{font-family:'Courier Prime';font-size:15px;padding:6px 8px;border:2px solid var(--brass);background:#0b1a10;color:var(--cream);border-radius:4px}
+@media print{body{background:#fff}.back,.noprint,header,.wrap>*:not(.rep){display:none!important}.rep{display:block!important;margin:0;padding:0}}
+@media(max-width:980px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<a class="back noprint" href="../index.html">← Midterm Mania</a>
+<header><h1>PACKET PARADE</h1><div class="sub">Every train stops at the FIRST switch that matches it. Juniper Lane Books web server · 203.0.113.10</div></header>
+<div class="wrap">
+  <div class="brief"><b>Your job:</b> The security team says Rule 4 is not stopping SSH from 198.51.100.77. Run the parade to see why, then fix the switches. Click an action to flip Allow/Deny, change a source, move a rule with ▲▼, or remove it with ✕. The first three trains are the ones part (b) is scored on; the next three test the full policy; the last is a bonus. Then explain your fix in writing.
+    <span style="float:right">Conductor: <input type="text" id="nm" placeholder="your name"></span></div>
+  <div class="grid">
+    <div class="card"><h2>The switches (ACL, top to bottom)</h2>
+      <div class="board" id="board"><div class="track"></div><div class="loco" id="loco">🚂</div><div id="rules"></div></div>
+      <button class="btn" id="run">▶ RUN THE PARADE</button><button class="btn alt" id="reset">↺ Original rules</button><button class="btn alt" id="undo">Undo</button>
+      <div class="tips" id="changes" style="margin-top:6px"></div>
+    </div>
+    <div class="card"><h2>Departure board</h2>
+      <table class="dep"><thead><tr><th>Train</th><th>From → port</th><th>Policy says</th><th>Result</th></tr></thead><tbody id="dep"></tbody></table>
+      <div class="meter"><div>Part (b) trains<b id="mFix">–</b></div><div>Full policy<b id="mPol">–</b></div><div>Bonus<b id="mBon">–</b></div></div>
+      <div class="log" id="log">Press RUN THE PARADE to send all seven trains down the original rules.</div>
+    </div>
+  </div>
+  <div class="card write"><h2>Now write part (b)</h2>
+    <div class="prompt"><b>(b) Explain · 3 pts.</b> <span id="ptext"></span></div>
+    <textarea id="ans" placeholder="The firewall checks rules..."></textarea>
+    <div class="lights" id="lights"></div><div class="tips" id="wtips"></div>
+    <button class="btn" id="showModel">Show the full-credit answer</button><button class="btn alt" id="report">Finish and see report</button>
+    <div class="model" id="model"></div>
+  </div>
+  <div class="rep" id="rep"></div>
+</div>
+<script src="../../shared/common.js"></script>
+<script src="../shared/frq.js"></script>
+<script>
+{
+const e=FH.esc;
+const SRC=['ALL','10.0.5.20','198.51.100.77'];
+let rules=[], hist=[], runs=0, lastRes=null, busy=false, firstFixRun=null;
+function fresh(){return MM.rules.map(r=>({...r}));}
+function setRules(r,save){if(save)hist.push(JSON.stringify(rules));rules=r;draw();}
+function draw(){
+  const box=document.getElementById('rules');
+  box.innerHTML=rules.map((r,i)=>`<div class="rule" data-i="${i}"><span class="n">${r.n}</span>
+    <span class="act ${r.action}" data-act="${i}" title="Click to flip Allow/Deny">${r.action}</span>
+    <select data-src="${i}" aria-label="Source for rule ${r.n}">${(SRC.includes(r.src)?SRC:SRC.concat(r.src)).map(s=>`<option ${s===r.src?'selected':''}>${s}</option>`).join('')}</select>
+    <span>${r.port==='ALL'?'ALL':r.port}</span><span>${r.proto}</span>
+    <span class="ctl"><button data-up="${i}" aria-label="Move rule ${r.n} up">▲</button><button data-dn="${i}" aria-label="Move rule ${r.n} down">▼</button><button data-del="${i}" aria-label="Remove rule ${r.n}">✕</button></span></div>`).join('');
+  box.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{const i=+b.dataset.act;const r=fresh2();r[i].action=r[i].action==='Allow'?'Deny':'Allow';setRules(r,true);});
+  box.querySelectorAll('[data-src]').forEach(s=>s.onchange=()=>{const i=+s.dataset.src;const r=fresh2();r[i].src=s.value;setRules(r,true);});
+  box.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const i=+b.dataset.up;if(!i)return;const r=fresh2();[r[i-1],r[i]]=[r[i],r[i-1]];setRules(r,true);});
+  box.querySelectorAll('[data-dn]').forEach(b=>b.onclick=()=>{const i=+b.dataset.dn;if(i>=rules.length-1)return;const r=fresh2();[r[i+1],r[i]]=[r[i],r[i+1]];setRules(r,true);});
+  box.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const i=+b.dataset.del;const r=fresh2();r.splice(i,1);setRules(r,true);});
+  document.getElementById('changes').textContent=hist.length?describeChanges():'Original rule set. No changes yet.';
+  document.getElementById('loco').style.top='0px';
+  drawDep(null);
+}
+function fresh2(){return rules.map(r=>({...r}));}
+function describeChanges(){
+  const out=[];const orig=MM.rules;
+  orig.forEach(o=>{const now=rules.findIndex(r=>r.n===o.n);if(now<0){out.push('Rule '+o.n+' removed');return;}const r=rules[now];
+    if(r.src!==o.src)out.push('Rule '+o.n+' source '+o.src+' → '+r.src);if(r.action!==o.action)out.push('Rule '+o.n+' '+o.action+' → '+r.action);});
+  const order=rules.map(r=>r.n).join(', ');
+  if(order!==orig.filter(o=>rules.some(r=>r.n===o.n)).map(o=>o.n).join(', '))out.push('Order now: '+order);
+  return out.length?'Changes: '+out.join(' · '):'Original rule set. No changes yet.';
+}
+function drawDep(res,cur){
+  document.getElementById('dep').innerHTML=MM.packets.map((p,i)=>{const r=res&&res[i];
+    return `<tr class="${cur===i?'now':''}"><td>${p.icon} ${p.who}<div class="tier">${p.tier==='fix'?'part (b)':p.tier==='policy'?'full policy':'bonus'}</div></td><td>${p.from} → ${p.port} ${p.svc}</td><td>${p.want}</td>
+    <td>${r?`<span class="res ${r.ok?'ok':'bad'}">${r.result} ${r.ok?'✓':'✗'}</span><div class="tier">${r.by}</div>`:'–'}</td></tr>`;}).join('');
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function run(){
+  if(busy)return;busy=true;document.getElementById('run').disabled=true;
+  const rows=[...document.querySelectorAll('.rule')];rows.forEach(r=>r.classList.remove('hitA','hitD','unused','lit'));
+  document.querySelectorAll('.flag').forEach(f=>f.remove());
+  const loco=document.getElementById('loco'),log=document.getElementById('log');const res=[];const used=new Set();
+  for(let i=0;i<MM.packets.length;i++){
+    const p=MM.packets[i];loco.textContent=p.icon;drawDep(res,i);
+    log.textContent=`${p.who} (${p.from}) heads for port ${p.port} ${p.svc}...`;
+    const hit=MM.firstMatch(rules,p);const stop=hit<0?rules.length-1:hit;
+    for(let k=0;k<=stop&&k<rows.length;k++){rows[k].classList.add('lit');loco.style.top=rows[k].offsetTop+'px';await sleep(170);rows[k].classList.remove('lit');}
+    let result,by;
+    if(hit<0){result='Deny';by='no rule matched (implicit deny)';}
+    else{const r=rules[hit];result=r.action;by='Rule '+r.n+' ('+r.action+' '+r.src+', port '+r.port+')';used.add(hit);rows[hit].classList.add(r.action==='Allow'?'hitA':'hitD');}
+    res.push({result,by,ok:result===p.want});
+    log.innerHTML=`${e(p.who)} stopped at <b>${e(by)}</b> → ${result}. ${result===p.want?'That matches the policy.':'<b style="color:#c8372d">The policy says '+p.want+'.</b>'}`;
+    drawDep(res,i);await sleep(420);
+    if(hit>=0)setTimeout(()=>rows[hit]&&rows[hit].classList.remove('hitA','hitD'),300);
+  }
+  rows.forEach((row,i)=>{if(!used.has(i)){row.classList.add('unused');const r=rules[i];
+    const shadow=rules.slice(0,i).find(q=>q.port===r.port&&q.src==='ALL'&&r.src!=='ALL');
+    if(shadow&&r.action==='Allow'){const f=document.createElement('div');f.className='flag';f.textContent='No train stopped here: Rule '+shadow.n+' (source ALL) catches this traffic first, so Rule '+r.n+' is shadowed.';row.appendChild(f);}}});
+  lastRes=res;runs++;drawDep(res);
+  const cnt=t=>{const ix=MM.packets.map((p,i)=>p.tier===t?i:-1).filter(i=>i>=0);return [ix.filter(i=>res[i].ok).length,ix.length];};
+  const f=cnt('fix'),pl=cnt('policy'),b=cnt('bonus');
+  document.getElementById('mFix').textContent=f[0]+'/'+f[1];document.getElementById('mPol').textContent=pl[0]+'/'+pl[1];document.getElementById('mBon').textContent=b[0]+'/'+b[1];
+  if(f[0]===f[1]&&firstFixRun===null)firstFixRun=runs;
+  const atk=res[0];
+  log.innerHTML=(f[0]===f[1]?`<b>Part (b) fixed!</b> The attacker is stopped, the admin and customers still get through. `+(pl[0]<pl[1]?'For full policy marks, also deal with the HTTP and FTP trains (the key praises it but does not require it).':'The full policy passes too.'):
+    `<b>Not fixed yet.</b> The attacker's SSH train stopped at ${e(atk.by)}. `+(atk.result==='Allow'?'It never reached Rule 4, because an earlier switch matched it first.':'Check that the admin and customers still get through.'));
+  busy=false;document.getElementById('run').disabled=false;
+}
+document.getElementById('run').onclick=run;
+document.getElementById('reset').onclick=()=>{hist=[];setRules(fresh(),false);};
+document.getElementById('undo').onclick=()=>{if(!hist.length)return;rules=JSON.parse(hist.pop());draw();};
+/* write-up */
+document.getElementById('ptext').textContent=MM.parts.b.text;
+const ans=document.getElementById('ans');
+try{ans.value=FH.load('mm_parade_ans','');}catch(x){}
+function score(){const s=MM.scoreB(ans.value);
+  document.getElementById('lights').innerHTML=MM.key.b.map((k,i)=>`<div class="light ${s.pts[i]?'on':''}"><i></i>${i+1}. ${k.short}</div>`).join('');
+  document.getElementById('wtips').innerHTML=s.tips.map(t=>'• '+e(t)).join('<br>');FH.save('mm_parade_ans',ans.value);return s;}
+ans.oninput=score;score();
+document.getElementById('showModel').onclick=()=>{const m=document.getElementById('model');m.classList.add('show');m.innerHTML='<b>Full-credit sample (from the answer key):</b><br>'+e(MM.key.sampleB)+'<br><br><b>Remember:</b> '+MM.key.misconceptions.map(e).join(' ');};
+document.getElementById('report').onclick=()=>{
+  if(!lastRes){document.getElementById('log').textContent='Run the parade at least once before finishing.';return;}
+  const s=score();const rulePts=lastRes.filter(r=>r.ok).length;const pct=Math.round((rulePts+s.pts.reduce((a,b)=>a+b,0)*2)/(7+6)*100);
+  FH.saveBest('mm_parade',pct);
+  const rep=document.getElementById('rep');rep.style.display='block';
+  rep.innerHTML=`<h2>Packet Parade report</h2><p>${e(document.getElementById('nm').value||'')} · ${FH.today()} · runs: ${runs}${firstFixRun?' · part (b) fixed on run '+firstFixRun:''}</p>
+  <p style="font-size:40px;font-family:'Alfa Slab One'">${pct}%</p>
+  <p><b>Final rule set:</b> ${rules.map(r=>'R'+r.n+' '+r.action+' '+r.src+' :'+r.port).join(' → ')}</p><p>${e(describeChanges())}</p>
+  <table><tr><th>Train</th><th>Policy</th><th>Result</th><th>Stopped at</th></tr>${MM.packets.map((p,i)=>`<tr><td>${p.who} ${p.from}:${p.port}</td><td>${p.want}</td><td>${lastRes[i].result} ${lastRes[i].ok?'✓':'✗'}</td><td>${e(lastRes[i].by)}</td></tr>`).join('')}</table>
+  <p><b>Your part (b):</b></p><p style="white-space:pre-wrap;background:#f4f1e6;padding:8px">${e(ans.value||'(blank)')}</p>
+  <p><b>Point checker (hints, not an official score):</b> ${MM.key.b.map((k,i)=>(s.pts[i]?'✓ ':'✗ ')+k.short).join(' · ')}</p>
+  <p class="noprint"><button class="btn" onclick="window.print()">SAVE AS PDF</button></p>`;
+  rep.scrollIntoView({behavior:'smooth'});
+};
+setRules(fresh(),false);
+}
+</script>
+</body>
+</html>

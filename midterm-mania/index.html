@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Midterm Mania · Firewall Rule Analysis</title>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;700;900&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE comic-book splash, loud and friendly · IDEA a four-panel comic page · PICTURE four illustrated panels
+   COLOUR yellow ground, red + blue + black ink · TYPE Bangers + Nunito · LAYOUT title strip, question panel, 2x2 panels */
+:root{--yel:#ffd400;--red:#e63946;--blue:#1d6fd1;--ink:#111;--paper:#fffdf4;--green:#2a9d55}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Nunito',sans-serif;color:var(--ink);min-height:100vh;
+  background:radial-gradient(circle,#f2c200 1.6px,transparent 2px) 0 0/14px 14px,var(--yel)}
+.page{max-width:1180px;margin:0 auto;padding:26px 20px 40px}
+.title{background:var(--red);border:5px solid var(--ink);box-shadow:8px 8px 0 var(--ink);padding:18px 26px;position:relative;transform:rotate(-1deg);text-align:center}
+.title h1{font-family:'Bangers';font-size:clamp(56px,8vw,104px);letter-spacing:.04em;color:var(--yel);-webkit-text-stroke:3px var(--ink);text-shadow:6px 6px 0 var(--ink);line-height:1}
+.title p{font-weight:900;color:#fff;font-size:20px;margin-top:6px;text-shadow:2px 2px 0 var(--ink)}
+.burst{position:absolute;right:-30px;top:-44px;width:170px;height:170px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.05;background:var(--blue);color:#fff;font-family:'Bangers';font-size:22px;letter-spacing:.05em;border:4px solid var(--ink);
+  clip-path:polygon(50% 0,61% 22%,85% 10%,78% 36%,100% 50%,78% 63%,86% 90%,61% 78%,50% 100%,39% 78%,14% 90%,22% 63%,0 50%,22% 36%,15% 10%,39% 22%);transform:rotate(10deg)}
+.qbox{margin:28px 0 8px;background:var(--paper);border:5px solid var(--ink);box-shadow:8px 8px 0 var(--ink)}
+.qbox summary{cursor:pointer;font-family:'Bangers';font-size:30px;letter-spacing:.04em;padding:12px 20px;background:var(--blue);color:#fff;list-style:none}
+.qbox summary::-webkit-details-marker{display:none}
+.qbox summary span{float:right;font-family:'Nunito';font-weight:900;font-size:16px;margin-top:8px}
+.qbody{padding:18px 22px;line-height:1.55}
+.mm-src p{margin:8px 0}.mm-src ul{margin:6px 0 10px 24px}
+.mm-src-h{font-family:'Bangers';font-size:24px;letter-spacing:.04em}
+.mm-acl{border-collapse:collapse;font-family:'IBM Plex Mono';font-size:14px;margin:10px 0;width:100%}
+.mm-acl th,.mm-acl td{border:2px solid var(--ink);padding:4px 8px;text-align:left}
+.mm-acl th{background:var(--yel)}
+.part{margin-top:14px;padding:12px 14px;border:3px dashed var(--ink);background:#fff}
+.part b{font-family:'Bangers';font-size:20px;letter-spacing:.04em;color:var(--red)}
+.panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin-top:30px}
+.panel{display:block;text-decoration:none;color:var(--ink);background:var(--paper);border:5px solid var(--ink);box-shadow:8px 8px 0 var(--ink);overflow:hidden;transition:transform .15s,box-shadow .15s;position:relative}
+.panel:nth-child(odd){transform:rotate(-.6deg)}.panel:nth-child(even){transform:rotate(.6deg)}
+.panel:hover,.panel:focus-visible{transform:translate(-3px,-5px) rotate(0);box-shadow:13px 14px 0 var(--ink);outline:none}
+.panel:focus-visible{outline:4px solid var(--blue);outline-offset:4px}
+.art{height:170px;border-bottom:5px solid var(--ink);display:flex;align-items:center;justify-content:center}
+.art svg{height:150px;width:auto}
+.ptext{padding:16px 20px 20px}
+.ptext h2{font-family:'Bangers';font-size:38px;letter-spacing:.04em;line-height:1}
+.tag{display:inline-block;font-weight:900;font-size:13px;text-transform:uppercase;letter-spacing:.08em;background:var(--ink);color:var(--yel);padding:2px 8px;margin:6px 0 8px}
+.ptext p{font-size:16.5px;line-height:1.45}
+.pts{margin-top:10px;font-weight:900;font-size:14px}
+.go{display:inline-block;margin-top:12px;font-family:'Bangers';font-size:24px;letter-spacing:.06em;background:var(--red);color:#fff;border:4px solid var(--ink);padding:6px 18px;box-shadow:4px 4px 0 var(--ink)}
+.panel:hover .go{background:var(--blue)}
+.best{position:absolute;top:12px;right:12px;background:var(--yel);border:3px solid var(--ink);font-weight:900;font-size:13px;padding:3px 8px;display:none}
+.bubble{position:relative;background:#fff;border:4px solid var(--ink);border-radius:26px;padding:14px 20px;margin:30px auto 0;max-width:760px;font-weight:700;font-size:17px;line-height:1.5;text-align:center}
+.bubble:after{content:'';position:absolute;bottom:-22px;left:60px;border:12px solid transparent;border-top:14px solid var(--ink)}
+footer{text-align:center;margin-top:36px;font-weight:700;font-size:14px}
+footer a{color:var(--ink)}
+@media(max-width:760px){.panels{grid-template-columns:1fr}.burst{display:none}}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="title">
+    <h1>MIDTERM MANIA!</h1>
+    <p>One firewall question. Five points. Four ways to own it.</p>
+    <div class="burst">THE REAL<br>MIDTERM FRQ!</div>
+  </header>
+
+  <details class="qbox">
+    <summary>READ THE QUESTION <span>Unit 3 · Topic 3.4 · 20 minutes · 5 points ▾</span></summary>
+    <div class="qbody" id="q"></div>
+  </details>
+
+  <nav class="panels" aria-label="Midterm Mania modes">
+    <a class="panel" href="packet-parade/index.html">
+      <div class="best" data-best="mm_parade"></div>
+      <div class="art" style="background:#2f5d3a"><svg viewBox="0 0 260 150" aria-hidden="true">
+        <rect x="0" y="118" width="260" height="10" fill="#c9a23c"/><g fill="#5a3b1f"><rect x="10" y="128" width="12" height="8"/><rect x="60" y="128" width="12" height="8"/><rect x="110" y="128" width="12" height="8"/><rect x="160" y="128" width="12" height="8"/><rect x="210" y="128" width="12" height="8"/></g>
+        <rect x="40" y="62" width="120" height="52" rx="6" fill="#e63946" stroke="#111" stroke-width="4"/><rect x="160" y="40" width="54" height="74" rx="6" fill="#1d6fd1" stroke="#111" stroke-width="4"/>
+        <rect x="172" y="52" width="30" height="22" fill="#fffdf4" stroke="#111" stroke-width="3"/><circle cx="70" cy="118" r="12" fill="#111"/><circle cx="130" cy="118" r="12" fill="#111"/><circle cx="190" cy="118" r="12" fill="#111"/>
+        <rect x="236" y="20" width="10" height="98" fill="#111"/><circle cx="241" cy="22" r="11" fill="#2a9d55" stroke="#111" stroke-width="3"/><circle cx="241" cy="48" r="11" fill="#e63946" stroke="#111" stroke-width="3"/>
+        <text x="100" y="95" text-anchor="middle" font-family="Bangers" font-size="22" fill="#ffd400">SSH</text></svg></div>
+      <div class="ptext"><h2>Packet Parade</h2><span class="tag">Fix the rules · Part (b)</span>
+        <p>Send the attacker, the admin and the customers down all 8 rules and watch each one stop at the first match. Then fix the rule list so only the right trains get through.</p>
+        <div class="pts">Trains first-match order, the shadowed Rule 3, and "deny doesn't always win."</div><span class="go">ALL ABOARD →</span></div>
+    </a>
+    <a class="panel" href="jury-room/index.html">
+      <div class="best" data-best="mm_jury"></div>
+      <div class="art" style="background:#22305a"><svg viewBox="0 0 260 150" aria-hidden="true">
+        <rect x="60" y="96" width="140" height="30" fill="#c9a23c" stroke="#111" stroke-width="4"/>
+        <g transform="rotate(-35 120 60)"><rect x="70" y="44" width="80" height="30" rx="6" fill="#8a5a34" stroke="#111" stroke-width="4"/><rect x="104" y="74" width="12" height="60" fill="#8a5a34" stroke="#111" stroke-width="4"/></g>
+        <circle cx="210" cy="40" r="22" fill="#ffd400" stroke="#111" stroke-width="4"/><text x="210" y="48" text-anchor="middle" font-family="Bangers" font-size="24">5</text></svg></div>
+      <div class="ptext"><h2>Jury Room</h2><span class="tag">Score like a Reader · Parts (a) + (b)</span>
+        <p>Eleven real-style answers stand trial. You rule on every point using the official key, then write your own answer and judge it the same way.</p>
+        <div class="pts">Trains what earns a point, and what only looks like it should.</div><span class="go">ORDER IN THE COURT →</span></div>
+    </a>
+    <a class="panel" href="five-locks/index.html">
+      <div class="best" data-best="mm_locks"></div>
+      <div class="art" style="background:#5c6670"><svg viewBox="0 0 260 150" aria-hidden="true">
+        <circle cx="130" cy="75" r="62" fill="#c9ced3" stroke="#111" stroke-width="5"/><circle cx="130" cy="75" r="42" fill="#8d959c" stroke="#111" stroke-width="4"/>
+        <g stroke="#111" stroke-width="4"><line x1="130" y1="13" x2="130" y2="28"/><line x1="192" y1="75" x2="177" y2="75"/><line x1="130" y1="137" x2="130" y2="122"/><line x1="68" y1="75" x2="83" y2="75"/></g>
+        <rect x="124" y="40" width="12" height="38" rx="6" fill="#ffd400" stroke="#111" stroke-width="3"/>
+        <g font-family="Bangers" font-size="20" fill="#111"><text x="22" y="40">1</text><text x="22" y="70">2</text><text x="22" y="100">3</text><text x="228" y="55">4</text><text x="228" y="90">5</text></g></svg></div>
+      <div class="ptext"><h2>Five Locks</h2><span class="tag">Write it · 3 rounds</span>
+        <p>Crack the vault one point at a time. Round 1 gives hints, round 2 gives sentence starters, and round 3 is the real 20-minute question with nothing but you.</p>
+        <div class="pts">Trains writing the full answer under real exam conditions.</div><span class="go">CRACK THE VAULT →</span></div>
+    </a>
+    <a class="panel" href="answer-workshop/index.html">
+      <div class="best" data-best="mm_workshop"></div>
+      <div class="art" style="background:#1d4e89"><svg viewBox="0 0 260 150" aria-hidden="true">
+        <g stroke="#9cc3ef" stroke-width="1"><path d="M0 30H260M0 60H260M0 90H260M0 120H260M40 0V150M80 0V150M120 0V150M160 0V150M200 0V150M240 0V150"/></g>
+        <rect x="50" y="34" width="120" height="84" fill="#fffdf4" stroke="#111" stroke-width="4"/><g stroke="#1d4e89" stroke-width="4"><line x1="64" y1="56" x2="154" y2="56"/><line x1="64" y1="76" x2="140" y2="76"/><line x1="64" y1="96" x2="148" y2="96"/></g>
+        <g transform="rotate(35 200 70)"><rect x="190" y="14" width="16" height="96" fill="#ffd400" stroke="#111" stroke-width="4"/><path d="M190 110 L198 132 L206 110Z" fill="#f2c9a0" stroke="#111" stroke-width="3"/></g></svg></div>
+      <div class="ptext"><h2>Answer Workshop</h2><span class="tag">Build it · sentence by sentence</span>
+        <p>Construct a full-credit answer one point at a time, see why the wrong sentences fail, then rewrite the whole thing in your own words while the point lights watch.</p>
+        <div class="pts">Trains the structure: name, evidence, first match, change, result.</div><span class="go">START BUILDING →</span></div>
+    </a>
+  </nav>
+
+  <div class="bubble">Suggested order: Packet Parade → Jury Room → Answer Workshop → Five Locks. Finish with Five Locks round 3: that is the closest thing to test day.</div>
+  <footer>Unit 3 · Topic 3.4 Protecting Networks: Firewalls · Progress saves only in this browser · <a href="../index.html">More FRQ practice: The FRQ Funhouse</a></footer>
+</div>
+<script src="../shared/common.js"></script>
+<script src="shared/frq.js"></script>
+<script>
+{
+  const e=FH.esc;
+  document.getElementById('q').innerHTML='<p><b>Directions:</b> '+e(MM.directions)+'</p>'+MM.sourceHTML()+
+    ['a','b'].map(k=>{const p=MM.parts[k];return '<div class="part"><b>'+p.label+' '+p.verb.toUpperCase()+' · DOK '+p.dok+' · '+p.pts+' pts</b><br>'+e(p.text)+'</div>';}).join('');
+  const best=FH.load('best',{});
+  document.querySelectorAll('[data-best]').forEach(el=>{const v=best[el.dataset.best];if(v!=null){el.textContent='★ Best '+v+'%';el.style.display='block';}});
+}
+</script>
+</body>
+</html>

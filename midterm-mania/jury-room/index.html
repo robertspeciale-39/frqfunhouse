@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jury Room · Midterm Mania</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Serif+4:wght@400;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE formal courtroom, dignified · IDEA each sample answer is a defendant; the rubric is the law; the student is the judge
+   PICTURE the case file on the bench with a verdict panel · COLOUR navy bench, gold trim, marble paper, verdict green/red
+   TYPE Playfair Display + Source Serif 4 · LAYOUT docket strip, case file left, verdict bench right */
+:root{--navy:#1b2747;--navy2:#24335c;--gold:#c8a24a;--marble:#f4f1ea;--ink:#1d1d24;--yes:#1f7a4c;--no:#a8322a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Source Serif 4',serif;color:var(--ink);min-height:100vh;font-size:17px;
+  background:linear-gradient(180deg,var(--navy) 0 230px,#e9e4d8 230px),#e9e4d8}
+a.back{position:fixed;top:10px;left:14px;color:var(--gold);font-weight:600;text-decoration:none;z-index:9}
+header{text-align:center;padding:38px 20px 14px;color:var(--marble)}
+h1{font-family:'Playfair Display';font-weight:900;font-size:clamp(40px,6vw,62px);letter-spacing:.02em}
+h1 span{color:var(--gold)}
+.sub{font-style:italic;color:#d8d2c2}
+.wrap{max-width:1180px;margin:0 auto;padding:10px 20px 40px}
+.docket{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:6px 0 18px}
+.docket i{width:30px;height:30px;border-radius:50%;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-style:normal;font-family:'Playfair Display';font-size:13px;color:var(--gold);background:var(--navy2)}
+.docket i.done{background:var(--gold);color:var(--navy)}.docket i.now{outline:3px solid #fff}
+.court{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:22px}
+.file{background:var(--marble);border:1px solid #cfc6b0;box-shadow:0 10px 30px #0003;padding:24px 26px;position:relative}
+.file:before{content:'EXHIBIT';position:absolute;top:14px;right:18px;font-family:'Playfair Display';font-size:12px;letter-spacing:.3em;color:#9b8d6a}
+.lab{font-family:'Playfair Display';font-weight:700;font-size:22px;color:var(--navy)}
+.prompt{margin:8px 0 14px;line-height:1.55}
+.resp{background:#fff;border-left:5px solid var(--gold);padding:14px 16px;line-height:1.6;font-size:17.5px}
+details.src{margin-top:14px}details.src summary{cursor:pointer;color:var(--navy);font-weight:600}
+.mm-src{font-size:15px;line-height:1.5;margin-top:8px}.mm-src p{margin:6px 0}.mm-src ul{margin:4px 0 8px 22px}
+.mm-src-h{font-family:'Playfair Display';font-weight:700}
+.mm-acl{border-collapse:collapse;font-family:'IBM Plex Mono';font-size:13px;width:100%;margin:8px 0}
+.mm-acl th,.mm-acl td{border-bottom:1px solid #cfc6b0;padding:3px 6px;text-align:left}.mm-acl th{color:var(--navy)}
+.bench{background:var(--navy);color:var(--marble);border:4px solid var(--gold);padding:20px 22px;align-self:start;position:sticky;top:14px}
+.bench h2{font-family:'Playfair Display';color:var(--gold);font-size:24px;margin-bottom:6px}
+.law{font-size:14.5px;color:#d8d2c2;margin-bottom:12px}
+.point{border-top:1px solid #3d4c78;padding:12px 0}
+.point .t{font-size:15px;line-height:1.45}
+.point .t b{color:var(--gold)}
+.vote{display:flex;gap:8px;margin-top:8px}
+.vote button{flex:1;font-family:'Playfair Display';font-weight:700;font-size:16px;padding:9px;border:2px solid var(--gold);background:transparent;color:var(--marble);cursor:pointer}
+.vote button:hover{background:#2f3f6e}
+.vote button.sel.y{background:var(--yes);border-color:var(--yes)}.vote button.sel.n{background:var(--no);border-color:var(--no)}
+.verdict{font-size:14.5px;line-height:1.45;margin-top:8px;padding:8px 10px;background:#101a33;display:none}
+.verdict.show{display:block}.verdict .agree{color:#8fe0b3;font-weight:600}.verdict .dis{color:#ffa49b;font-weight:600}
+.btn{font-family:'Playfair Display';font-weight:700;font-size:18px;padding:11px 22px;border:2px solid var(--gold);background:var(--gold);color:var(--navy);cursor:pointer;margin-top:12px}
+.btn:hover{background:#e0bd66}.btn.ghost{background:transparent;color:var(--gold)}
+.btn:disabled{opacity:.45;cursor:default}
+.notes{font-size:14px;color:#d8d2c2;margin-top:10px;line-height:1.45}
+.intro{background:var(--marble);padding:28px 30px;box-shadow:0 10px 30px #0003;line-height:1.6;max-width:860px;margin:0 auto}
+.intro h2{font-family:'Playfair Display';color:var(--navy);margin-bottom:8px}
+textarea{width:100%;min-height:130px;font-family:'Source Serif 4';font-size:16.5px;line-height:1.5;padding:10px;border:2px solid #cfc6b0;background:#fff;margin-top:6px}
+.self{display:flex;align-items:flex-start;gap:8px;margin:8px 0;font-size:15px;line-height:1.4}
+.self input{transform:scale(1.3);margin-top:4px}
+.hint{font-size:14px;color:#6a5a2c;margin-top:4px}
+.model{display:none;background:#fff;border-left:5px solid var(--yes);padding:12px 14px;margin-top:10px;line-height:1.55}
+.model.show{display:block}
+table.rep{width:100%;border-collapse:collapse;margin:10px 0;font-size:15px}table.rep td,table.rep th{border-bottom:1px solid #cfc6b0;padding:6px;text-align:left}
+input[type=text]{font-family:'Source Serif 4';font-size:16px;padding:6px 8px;border:2px solid #cfc6b0}
+@media print{body{background:#fff}.back,.noprint,header{display:none!important}.intro{box-shadow:none;max-width:none;padding:0}}
+@media(max-width:940px){.court{grid-template-columns:1fr}.bench{position:static}}
+</style>
+</head>
+<body>
+<a class="back noprint" href="../index.html">← Midterm Mania</a>
+<header><h1>THE <span>JURY</span> ROOM</h1><div class="sub">The rubric is the law. You are the judge.</div></header>
+<div class="wrap"><div class="docket noprint" id="docket"></div><div id="app"></div></div>
+<script src="../../shared/common.js"></script>
+<script src="../shared/frq.js"></script>
+<script>
+{
+const e=FH.esc, app=document.getElementById('app'), dk=document.getElementById('docket');
+const ORDER=[...MM.samples.map((s,i)=>i).filter(i=>MM.samples[i].part==='a'),...MM.samples.map((s,i)=>i).filter(i=>MM.samples[i].part==='b')];
+let S;
+function intro(){
+  dk.innerHTML='';
+  app.innerHTML=`<div class="intro"><h2>All rise.</h2>
+  <p>Eleven student answers to the Juniper Lane Books FRQ are on trial: five for part (a) and six for part (b). For each one, read the answer and rule on every point in the official key: <b>Earned</b> or <b>Not earned</b>. Then the court shows you the official ruling and why.</p>
+  <p>Watch for the traps the answer key calls out: naming the wrong rule, "SSH is dangerous" with no evidence, "deny rules always win," deleting Rule 3, and answers that only mention the attacker. Long answers are not automatically right, and short ones are not automatically wrong.</p>
+  <p>After the trials, you write your own answer and judge it with the same law.</p>
+  <p style="margin-top:12px">Judge's name: <input type="text" id="nm" placeholder="optional"></p>
+  <button class="btn" id="go">CALL THE FIRST CASE</button></div>`;
+  document.getElementById('go').onclick=()=>{S={name:document.getElementById('nm').value.trim(),i:0,agree:0,total:0,log:[]};trial();};
+}
+function docket(){dk.innerHTML=ORDER.map((_,k)=>`<i class="${k<S.i?'done':k===S.i?'now':''}">${k+1}</i>`).join('')+'<i class="'+(S.i>=ORDER.length?'now':'')+'">✎</i>';}
+function trial(){
+  docket(); const s=MM.samples[ORDER[S.i]], part=MM.parts[s.part], law=MM.key[s.part]; S.votes=law.map(()=>null);
+  app.innerHTML=`<div class="court"><div class="file"><div class="lab">Case ${S.i+1} of ${ORDER.length} · Part ${part.label} ${part.verb} · ${part.pts} pts</div>
+    <div class="prompt">${e(part.text)}</div><div class="resp">${e(s.text)}</div>
+    <details class="src"><summary>Open Source 1 (the firewall configuration)</summary>${MM.sourceHTML()}</details></div>
+    <div class="bench"><h2>Your ruling</h2><div class="law">Rule on each point using the answer key.</div>
+    ${law.map((k,i)=>`<div class="point"><div class="t"><b>Point ${i+1}.</b> ${e(k.earned)}</div>
+      <div class="vote"><button class="y" data-i="${i}" data-v="1">Earned</button><button class="n" data-i="${i}" data-v="0">Not earned</button></div><div class="verdict" id="v${i}"></div></div>`).join('')}
+    <button class="btn" id="rule" disabled>DELIVER VERDICT</button></div></div>`;
+  app.querySelectorAll('.vote button').forEach(b=>b.onclick=()=>{if(S.ruled)return;const i=+b.dataset.i;S.votes[i]=+b.dataset.v;
+    b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));document.getElementById('rule').disabled=S.votes.some(v=>v===null);});
+  S.ruled=false;document.getElementById('rule').onclick=()=>verdict(s,law);
+}
+function verdict(s,law){
+  S.ruled=true;let ag=0;
+  law.forEach((k,i)=>{const ok=S.votes[i]===s.pts[i];ag+=ok;const v=document.getElementById('v'+i);v.classList.add('show');
+    v.innerHTML=`<span class="${ok?'agree':'dis'}">${ok?'The court agrees.':'Overruled.'}</span> Official: <b>${s.pts[i]?'Earned':'Not earned'}</b>. ${e(s.why[i])}`;});
+  S.agree+=ag;S.total+=law.length;S.log.push({n:S.i+1,part:s.part,ag,of:law.length,official:s.pts.reduce((a,b)=>a+b,0)});
+  const b=document.getElementById('rule');b.textContent=S.i<ORDER.length-1?'NEXT CASE →':'YOUR TURN →';b.onclick=()=>{S.i++;S.i<ORDER.length?trial():own();};
+  const notes=document.createElement('div');notes.className='notes';notes.innerHTML='<b>From the key:</b> '+MM.key['notes'+s.part.toUpperCase()].slice(0,2).map(e).join(' ');b.before(notes);
+}
+function own(){
+  docket(); const saved=FH.load('mm_jury_own',{a:'',b:''});
+  app.innerHTML=`<div class="intro" style="max-width:1000px"><h2>Your turn on the stand</h2>
+  <p>Write your own answer to both parts. Then rule on yourself, point by point, using the same law. The clerk's notes under each point are automatic hints, not a verdict: you decide.</p>
+  ${['a','b'].map(k=>`<div style="margin-top:16px"><div class="lab" style="font-size:19px">Part ${MM.parts[k].label} ${MM.parts[k].verb} · ${MM.parts[k].pts} pts</div><div class="prompt">${e(MM.parts[k].text)}</div>
+    <textarea id="t${k}" placeholder="Write your answer to part ${MM.parts[k].label}">${e(saved[k]||'')}</textarea>
+    ${MM.key[k].map((p,i)=>`<label class="self"><input type="checkbox" data-k="${k}" data-i="${i}"> <span><b>Point ${i+1}.</b> ${e(p.earned)}<div class="hint" id="h${k}${i}"></div></span></label>`).join('')}
+    <button class="btn ghost noprint" data-m="${k}">Show the full-credit sample for ${MM.parts[k].label}</button><div class="model" id="m${k}">${e(k==='a'?MM.key.sampleA:MM.key.sampleB)}</div></div>`).join('')}
+  <details class="src noprint"><summary>Open Source 1</summary>${MM.sourceHTML()}</details>
+  <button class="btn noprint" id="fin">CLOSE THE CASE</button></div>`;
+  const upd=()=>{['a','b'].forEach(k=>{const r=(k==='a'?MM.scoreA:MM.scoreB)(document.getElementById('t'+k).value);
+    MM.key[k].forEach((_,i)=>{document.getElementById('h'+k+i).textContent='Clerk: '+(r.pts[i]?'looks present.':'not detected yet.');});});
+    FH.save('mm_jury_own',{a:document.getElementById('ta').value,b:document.getElementById('tb').value});};
+  ['a','b'].forEach(k=>document.getElementById('t'+k).oninput=upd);upd();
+  app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>document.getElementById('m'+b.dataset.m).classList.add('show'));
+  document.getElementById('fin').onclick=report;
+}
+function report(){
+  const self={a:[],b:[]};app.querySelectorAll('.self input').forEach(c=>self[c.dataset.k][+c.dataset.i]=c.checked?1:0);
+  const mine=self.a.concat(self.b).reduce((x,y)=>x+y,0);const pct=Math.round(S.agree/S.total*100);FH.saveBest('mm_jury',pct);
+  const ta=document.getElementById('ta').value,tb=document.getElementById('tb').value;
+  app.innerHTML=`<div class="intro" style="max-width:1000px"><h2>Court record</h2><p>${e(S.name)} · ${FH.today()}</p>
+  <p style="font-family:'Playfair Display';font-size:46px;color:var(--navy)">${pct}% agreement</p>
+  <p>You matched the official ruling on ${S.agree} of ${S.total} points. Your self-score on your own answer: <b>${mine} / 5</b>.</p>
+  <table class="rep"><tr><th>Case</th><th>Part</th><th>Official score</th><th>Points you ruled correctly</th></tr>${S.log.map(l=>`<tr><td>${l.n}</td><td>(${l.part})</td><td>${l.official}/${l.of}</td><td>${l.ag}/${l.of}</td></tr>`).join('')}</table>
+  <p><b>Your part (a):</b></p><p style="white-space:pre-wrap;background:#fff;padding:8px">${e(ta||'(blank)')}</p>
+  <p><b>Your part (b):</b></p><p style="white-space:pre-wrap;background:#fff;padding:8px">${e(tb||'(blank)')}</p>
+  <p><b>Misconceptions the key warns about:</b> ${MM.key.misconceptions.map(e).join(' ')}</p>
+  <p class="noprint"><button class="btn" onclick="window.print()">SAVE AS PDF</button> <button class="btn ghost" id="again">NEW SESSION</button></p></div>`;
+  document.getElementById('again').onclick=intro;
+}
+intro();
+}
+</script>
+</body>
+</html>

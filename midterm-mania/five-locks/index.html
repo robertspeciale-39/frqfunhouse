@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Five Locks · Midterm Mania</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Space+Mono:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE heist film, tense but clean · IDEA the five rubric points are five vault locks; scaffolds disappear each round
+   PICTURE a row of five combination dials that turn gold as points appear · COLOUR brushed steel, vault black, gold, alarm red
+   TYPE Oswald + Space Mono + Inter · LAYOUT lock bar, source left, answer right */
+:root{--steel:#c7ccd1;--steel2:#8f979e;--vault:#16191c;--panel:#22272c;--gold:#e0b341;--red:#d9463a;--paper:#f5f6f7;--ink:#14171a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;color:var(--paper);min-height:100vh;background:linear-gradient(135deg,#1b1f23,#101215)}
+a.back{position:fixed;top:10px;left:14px;color:var(--gold);font-family:'Space Mono';text-decoration:none;font-size:13px;z-index:9}
+header{text-align:center;padding:36px 20px 6px}
+h1{font-family:'Oswald';font-weight:700;font-size:clamp(44px,6vw,66px);letter-spacing:.12em;color:var(--steel);text-shadow:0 2px 0 #000}
+h1 span{color:var(--gold)}
+.sub{font-family:'Space Mono';color:var(--steel2);font-size:14px}
+.wrap{max-width:1260px;margin:0 auto;padding:14px 20px 40px}
+.bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--panel);border:2px solid #3a4148;border-radius:12px;padding:12px 16px;margin-bottom:16px;position:sticky;top:8px;z-index:5}
+.locks{display:flex;gap:12px;flex:1}
+.lock{width:62px;text-align:center;font-family:'Space Mono';font-size:11px;color:var(--steel2)}
+.dial{width:54px;height:54px;margin:0 auto 4px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e9ecef,#8f979e 70%);border:3px solid #0d0f11;position:relative;transition:transform .6s,background .4s}
+.dial:after{content:'';position:absolute;left:50%;top:4px;width:4px;height:18px;margin-left:-2px;background:#0d0f11;border-radius:2px}
+.lock.open .dial{background:radial-gradient(circle at 35% 30%,#fff2c4,#e0b341 70%);transform:rotate(300deg)}
+.lock.open{color:var(--gold)}
+.lock.hidden .dial{background:#2c3238}
+.timer{font-family:'Space Mono';font-weight:700;font-size:30px;background:#000;color:var(--gold);padding:4px 14px;border-radius:6px;border:2px solid #3a4148}
+.timer.alarm{color:var(--red)}
+.round{font-family:'Oswald';font-size:18px;letter-spacing:.08em;color:var(--steel)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px}
+.card{background:var(--panel);border:2px solid #3a4148;border-radius:12px;padding:16px 18px}
+.card h2{font-family:'Oswald';letter-spacing:.08em;color:var(--steel);font-size:18px;margin-bottom:8px}
+.mm-src{font-size:15px;line-height:1.55;color:#e6e9ec}.mm-src p{margin:6px 0}.mm-src ul{margin:4px 0 8px 22px}
+.mm-src-h{font-family:'Oswald';font-size:18px;color:var(--gold);letter-spacing:.04em}
+.mm-acl{border-collapse:collapse;width:100%;font-family:'Space Mono';font-size:13px;margin:8px 0;background:#111417}
+.mm-acl th,.mm-acl td{border:1px solid #3a4148;padding:4px 6px;text-align:left}.mm-acl th{color:var(--gold)}
+.mm-note{font-size:14px}
+.q{margin-bottom:16px}
+.q .lab{font-family:'Oswald';font-size:20px;letter-spacing:.05em;color:var(--gold)}
+.q .t{margin:4px 0 8px;line-height:1.5}
+textarea{width:100%;min-height:150px;font-family:'Inter';font-size:16px;line-height:1.55;padding:10px 12px;border-radius:8px;border:2px solid #3a4148;background:var(--paper);color:var(--ink)}
+.hints{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.hint{font-size:14px;background:#2d343a;border-left:4px solid var(--gold);padding:7px 10px;border-radius:4px;cursor:pointer;color:var(--steel)}
+.hint.shown{color:#fff}
+.chips{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-family:'Space Mono';font-size:12.5px;padding:6px 9px;border-radius:16px;border:1px solid var(--gold);background:transparent;color:var(--gold);cursor:pointer}
+.chip:hover{background:var(--gold);color:var(--ink)}
+.btn{font-family:'Oswald';font-weight:700;letter-spacing:.1em;font-size:18px;padding:11px 22px;border-radius:8px;border:0;background:var(--gold);color:var(--ink);cursor:pointer;margin:6px 6px 0 0}
+.btn:hover{background:#f1c75d}.btn.ghost{background:transparent;border:2px solid var(--steel2);color:var(--steel)}
+.rounds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:10px}
+.rcard{background:var(--panel);border:2px solid #3a4148;border-radius:12px;padding:20px;cursor:pointer;text-align:left;color:var(--paper);font:inherit}
+.rcard:hover{border-color:var(--gold)}
+.rcard h3{font-family:'Oswald';font-size:26px;letter-spacing:.06em;color:var(--gold)}
+.rcard p{margin-top:6px;line-height:1.5;color:#d4d8dc}
+.rcard .best{margin-top:10px;font-family:'Space Mono';font-size:13px;color:var(--steel2)}
+.intro{max-width:980px;margin:0 auto;line-height:1.6;color:#d4d8dc}
+.res .pt{display:flex;gap:10px;align-items:flex-start;border-top:1px solid #3a4148;padding:10px 0}
+.res .pt .st{font-family:'Space Mono';font-weight:700;min-width:70px}
+.st.ok{color:var(--gold)}.st.no{color:var(--red)}
+.self{margin-top:6px;font-size:14px}.self label{margin-right:12px}
+.model{background:#111417;border-left:4px solid var(--gold);padding:10px 12px;margin-top:8px;line-height:1.55;font-size:15px}
+.tip{font-size:13.5px;color:#f2d98a;margin-top:4px}
+.rep{background:#fff;color:#111;padding:26px 30px;border-radius:8px;margin-top:16px;display:none}
+.rep h2{font-family:'Oswald';letter-spacing:.06em}
+input[type=text]{font-family:'Space Mono';font-size:14px;padding:6px 8px;border:2px solid #3a4148;background:#111417;color:var(--paper);border-radius:6px}
+@media print{body{background:#fff}.back,.noprint,header,.wrap>*:not(.rep){display:none!important}.rep{display:block!important;margin:0}}
+@media(max-width:980px){.grid,.rounds{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<a class="back noprint" href="../index.html">← Midterm Mania</a>
+<header><h1>FIVE <span>LOCKS</span></h1><div class="sub">Five rubric points. Five locks. The scaffolds come off one round at a time.</div></header>
+<div class="wrap" id="app"></div>
+<script src="../../shared/common.js"></script>
+<script src="../shared/frq.js"></script>
+<script>
+{
+const e=FH.esc, app=document.getElementById('app');
+const ROUNDS=[
+ {n:1,name:'Round 1 · Blueprints',desc:'Hints for every point, live lock meter, no clock pressure (the timer counts up).',hints:true,starters:false,live:true,limit:0},
+ {n:2,name:'Round 2 · Inside Man',desc:'Sentence starters you can drop into your answer, live lock meter, timer counts up.',hints:false,starters:true,live:true,limit:0},
+ {n:3,name:'Round 3 · The Job',desc:'Exam conditions: 20-minute countdown, no hints, no starters, and the locks stay dark until you submit.',hints:false,starters:false,live:false,limit:1200}
+];
+const PTS=[...MM.key.a.map(k=>({...k,part:'a'})),...MM.key.b.map(k=>({...k,part:'b'}))];
+let S,TT;
+function home(){
+  clearInterval(TT);const best=FH.load('mm_locks_r',{});
+  app.innerHTML=`<div class="intro"><p>This is the real midterm question. Play the rounds in order: each one takes away a support. Your answers carry over from round to round, so you can keep improving the same answer or clear it and start fresh.</p>
+  <p>The lock meter is an automatic checker that looks for the ideas in the answer key. It gives hints, not grades. At the end of every round you compare your answer to the key and score yourself honestly.</p>
+  <p>Safecracker: <input type="text" id="nm" placeholder="your name" value="${e(FH.load('mm_name',''))}"></p></div>
+  <div class="rounds">${ROUNDS.map(r=>`<button class="rcard" data-r="${r.n}"><h3>${r.name}</h3><p>${r.desc}</p><div class="best">${best[r.n]!=null?'Best self-score: '+best[r.n]+'/5':'Not cracked yet'}</div></button>`).join('')}</div>`;
+  app.querySelectorAll('.rcard').forEach(b=>b.onclick=()=>{FH.save('mm_name',document.getElementById('nm').value.trim());start(ROUNDS[+b.dataset.r-1]);});
+}
+function fmt(s){s=Math.max(0,s);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+function start(R){
+  const saved=FH.load('mm_locks_ans',{a:'',b:''});
+  S={R,t:0,done:false,name:FH.load('mm_name','')};
+  app.innerHTML=`<div class="bar noprint"><span class="round">${R.name}</span><div class="locks" id="locks"></div><div class="timer" id="timer">${R.limit?fmt(R.limit):'00:00'}</div>
+    <button class="btn" id="submit">SUBMIT</button><button class="btn ghost" id="clear">Clear answers</button></div>
+  <div class="grid"><div class="card"><h2>SOURCE 1</h2>${MM.sourceHTML()}</div>
+  <div class="card"><h2>YOUR ANSWER</h2>${['a','b'].map(k=>`<div class="q"><div class="lab">${MM.parts[k].label} ${MM.parts[k].verb.toUpperCase()} · ${MM.parts[k].pts} PTS</div><div class="t">${e(MM.parts[k].text)}</div>
+    <textarea id="t${k}" placeholder="Answer part ${MM.parts[k].label}">${e(saved[k]||'')}</textarea>
+    ${R.hints?`<div class="hints">${MM.key[k].map(p=>`<div class="hint" data-h="${p.id}">🔑 Hint for point ${p.id.slice(1)}: click to reveal</div>`).join('')}</div>`:''}
+    ${R.starters?`<div class="chips">${MM.starters[k].map(st=>`<button class="chip" data-k="${k}" data-s="${e(st)}">${e(st.trim())}</button>`).join('')}</div>`:''}</div>`).join('')}
+  </div></div><div id="result"></div><div class="rep" id="rep"></div>`;
+  app.querySelectorAll('.hint').forEach(h=>h.onclick=()=>{h.classList.add('shown');h.textContent='🔑 '+MM.hints[h.dataset.h];});
+  app.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{const ta=document.getElementById('t'+c.dataset.k);const pos=ta.selectionStart??ta.value.length;
+    ta.value=ta.value.slice(0,pos)+c.dataset.s+ta.value.slice(pos);ta.focus();ta.selectionStart=ta.selectionEnd=pos+c.dataset.s.length;upd();});
+  ['a','b'].forEach(k=>document.getElementById('t'+k).oninput=upd);
+  document.getElementById('submit').onclick=()=>submit(false);
+  document.getElementById('clear').onclick=()=>{if(S.done)return;['a','b'].forEach(k=>document.getElementById('t'+k).value='');upd();};
+  upd();
+  TT=setInterval(()=>{S.t++;const el=document.getElementById('timer');if(!el)return;
+    if(R.limit){const left=R.limit-S.t;el.textContent=fmt(left);el.classList.toggle('alarm',left<=120);if(left<=0)submit(true);}else el.textContent=fmt(S.t);},1000);
+}
+function scores(){return {a:MM.scoreA(document.getElementById('ta').value),b:MM.scoreB(document.getElementById('tb').value)};}
+function upd(){
+  if(!document.getElementById('ta'))return;
+  FH.save('mm_locks_ans',{a:document.getElementById('ta').value,b:document.getElementById('tb').value});
+  const sc=scores(),show=S.R.live||S.done;
+  document.getElementById('locks').innerHTML=PTS.map(p=>{const ok=sc[p.part].pts[+p.id.slice(1)-1];
+    return `<div class="lock ${show?(ok?'open':''):'hidden'}" title="${e(p.short)}"><div class="dial"></div>${p.part.toUpperCase()}${p.id.slice(1)} ${e(p.short.split(' ')[0])}</div>`;}).join('');
+}
+function submit(auto){
+  if(S.done)return;S.done=true;clearInterval(TT);
+  ['a','b'].forEach(k=>document.getElementById('t'+k).readOnly=true);upd();
+  const sc=scores();
+  const res=document.getElementById('result');
+  res.innerHTML=`<div class="card res" style="margin-top:18px"><h2>${auto?'TIME! THE ALARM WENT OFF.':'VAULT REPORT'} · time used ${fmt(S.t)}</h2>
+  <p style="color:#d4d8dc;line-height:1.5">Gold locks = the checker found the idea. Now read the key and score each point yourself. Your score is what counts, the checker can miss things or be fooled.</p>
+  ${PTS.map((p,i)=>{const ok=sc[p.part].pts[+p.id.slice(1)-1];return `<div class="pt"><span class="st ${ok?'ok':'no'}">${ok?'OPEN':'LOCKED'}</span><div><b>${p.part.toUpperCase()} point ${p.id.slice(1)}:</b> ${e(p.earned)}
+    <div class="self">Your ruling: <label><input type="radio" name="s${i}" value="1" ${ok?'checked':''}> earned</label><label><input type="radio" name="s${i}" value="0" ${ok?'':'checked'}> not earned</label></div></div></div>`;}).join('')}
+  <div class="tip">${[...sc.a.tips,...sc.b.tips].map(e).join('<br>')}</div>
+  <div class="model"><b>Full-credit (a):</b> ${e(MM.key.sampleA)}</div><div class="model"><b>Full-credit (b):</b> ${e(MM.key.sampleB)}</div>
+  <button class="btn noprint" id="fin">LOCK IN MY SCORE</button><button class="btn ghost noprint" id="back">Back to rounds</button></div>`;
+  document.getElementById('back').onclick=home;
+  document.getElementById('fin').onclick=()=>{
+    const self=PTS.map((p,i)=>+(document.querySelector(`input[name=s${i}]:checked`)||{value:0}).value);const tot=self.reduce((a,b)=>a+b,0);
+    const best=FH.load('mm_locks_r',{});if(best[S.R.n]==null||tot>best[S.R.n])best[S.R.n]=tot;FH.save('mm_locks_r',best);
+    if(S.R.n===3)FH.saveBest('mm_locks',Math.round(tot/5*100));
+    const rep=document.getElementById('rep');rep.style.display='block';
+    rep.innerHTML=`<h2>FIVE LOCKS · ${S.R.name.toUpperCase()}</h2><p>${e(S.name)} · ${FH.today()} · time used ${fmt(S.t)}${S.R.limit?' of 20:00':''}</p>
+      <p style="font-family:Oswald;font-size:44px">${tot} / 5 points (self-scored)</p>
+      <p>${PTS.map((p,i)=>(self[i]?'✓ ':'✗ ')+p.part+p.id.slice(1)+' '+e(p.short)).join(' · ')}</p>
+      <p><b>(a)</b></p><p style="white-space:pre-wrap;background:#f2f3f4;padding:8px">${e(document.getElementById('ta').value||'(blank)')}</p>
+      <p><b>(b)</b></p><p style="white-space:pre-wrap;background:#f2f3f4;padding:8px">${e(document.getElementById('tb').value||'(blank)')}</p>
+      <p class="noprint"><button class="btn" onclick="window.print()">SAVE AS PDF</button></p>`;
+    rep.scrollIntoView({behavior:'smooth'});
+  };
+  res.scrollIntoView({behavior:'smooth'});
+}
+home();
+}
+</script>
+</body>
+</html>

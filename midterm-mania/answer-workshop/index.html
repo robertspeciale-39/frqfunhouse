@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Answer Workshop · Midterm Mania</title>
+<link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE drafting table, hands-on · IDEA a full-credit answer is a structure built from five beams (one per point)
+   PICTURE a blueprint sheet where each chosen sentence is drawn in as a labeled beam · COLOUR blueprint blue, white line, pencil yellow
+   TYPE Architects Daughter + Barlow · LAYOUT step card left, blueprint draft right, rewrite stage below */
+:root{--bp:#1d4e89;--bp2:#163d6d;--line:#cfe2f7;--white:#fdfdfb;--pencil:#ffd447;--ink:#14243a;--ok:#2fb36b;--no:#e0533f}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Barlow',sans-serif;color:var(--white);min-height:100vh;font-size:17px;
+  background:linear-gradient(var(--bp2) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,var(--bp2) 1px,transparent 1px) 0 0/24px 24px,var(--bp)}
+a.back{position:fixed;top:10px;left:14px;color:var(--pencil);font-weight:700;text-decoration:none;z-index:9}
+header{text-align:center;padding:36px 20px 8px}
+h1{font-family:'Architects Daughter';font-size:clamp(40px,6vw,62px);letter-spacing:.02em}
+h1 span{color:var(--pencil)}
+.sub{color:var(--line)}
+.wrap{max-width:1220px;margin:0 auto;padding:12px 20px 40px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.card{border:2px solid var(--line);border-radius:6px;padding:18px 20px;background:#1a467baa;position:relative}
+.card:before{content:'';position:absolute;inset:6px;border:1px dashed #cfe2f766;pointer-events:none}
+.card h2{font-family:'Architects Daughter';font-size:24px;color:var(--pencil);margin-bottom:8px}
+.steps{display:flex;gap:6px;margin-bottom:12px}
+.steps i{flex:1;height:8px;border:1px solid var(--line);border-radius:4px}
+.steps i.d{background:var(--pencil)}.steps i.n{background:#ffffff55}
+.q{font-family:'Barlow Condensed';font-size:22px;margin:4px 0 10px}
+.prompt{background:#ffffff14;border-left:3px solid var(--pencil);padding:8px 10px;margin-bottom:12px;line-height:1.5;font-size:15.5px}
+.opt{display:block;width:100%;text-align:left;font:600 16px/1.45 'Barlow';color:var(--ink);background:var(--white);border:3px solid transparent;border-radius:6px;padding:12px 14px;margin:8px 0;cursor:pointer}
+.opt:hover{border-color:var(--pencil)}.opt.right{border-color:var(--ok);background:#dff5e8}.opt.wrong{border-color:var(--no);background:#fbe0db}
+.opt[disabled]{cursor:default}
+.why{font-size:15px;line-height:1.45;margin-top:8px;padding:8px 10px;background:#0f2f55;border-radius:4px;display:none}
+.why.show{display:block}
+.btn{font-family:'Barlow Condensed';font-size:20px;letter-spacing:.05em;padding:10px 20px;border:2px solid var(--ink);border-radius:6px;background:var(--pencil);color:var(--ink);cursor:pointer;margin:10px 8px 0 0}
+.btn:hover{background:#ffe17a}.btn.ghost{background:transparent;color:var(--white);border-color:var(--line)}
+.sheet{background:var(--white);color:var(--ink);border-radius:4px;padding:18px 20px;min-height:280px;font-family:'Architects Daughter';font-size:18px;line-height:1.6;
+  background-image:linear-gradient(#e3edf9 1px,transparent 1px);background-size:100% 29px}
+.beam{display:block;margin-bottom:8px}
+.beam b{display:inline-block;font-family:'Barlow Condensed';font-size:13px;letter-spacing:.06em;background:var(--bp);color:#fff;padding:1px 6px;border-radius:3px;margin-right:6px;vertical-align:2px}
+.empty{color:#8aa3c2}
+.mm-src{font-size:14.5px;line-height:1.5;color:var(--white)}.mm-src p{margin:6px 0}.mm-src ul{margin:4px 0 8px 22px}
+.mm-src-h{font-family:'Architects Daughter';font-size:20px;color:var(--pencil)}
+.mm-acl{border-collapse:collapse;width:100%;font-size:13.5px;margin:8px 0}
+.mm-acl th,.mm-acl td{border:1px solid var(--line);padding:3px 6px;text-align:left}.mm-acl th{color:var(--pencil)}
+details summary{cursor:pointer;color:var(--pencil);font-weight:700;margin-top:10px}
+textarea{width:100%;min-height:130px;font:16px/1.55 'Barlow';padding:10px;border-radius:6px;border:2px solid var(--line);background:var(--white);color:var(--ink);margin-top:6px}
+.lights{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.light{display:flex;gap:6px;align-items:center;font-size:14px;background:#0f2f55;border-radius:4px;padding:6px 10px}
+.light i{width:14px;height:14px;border-radius:50%;background:#45607f;border:2px solid #0a1f38}
+.light.on i{background:var(--pencil);box-shadow:0 0 8px var(--pencil)}
+.tips{font-size:14px;color:#ffe9a8;line-height:1.45}
+.lab{font-family:'Barlow Condensed';font-size:20px;color:var(--pencil);margin-top:14px}
+.rep{display:none;background:#fff;color:#111;padding:26px 30px;border-radius:6px;margin-top:18px}
+.rep h2{font-family:'Architects Daughter'}
+input[type=text]{font:16px 'Barlow';padding:6px 8px;border:2px solid var(--line);border-radius:4px;background:#0f2f55;color:#fff}
+@media print{body{background:#fff}.back,.noprint,header,.wrap>*:not(.rep){display:none!important}.rep{display:block!important;margin:0}}
+@media(max-width:960px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<a class="back noprint" href="../index.html">← Midterm Mania</a>
+<header><h1>ANSWER <span>WORKSHOP</span></h1><div class="sub">Five beams make a five-point answer. Build it, then build it again in your own words.</div></header>
+<div class="wrap" id="app"></div>
+<script src="../../shared/common.js"></script>
+<script src="../shared/frq.js"></script>
+<script>
+{
+const e=FH.esc, app=document.getElementById('app');
+let S;
+function draftHTML(){
+  if(!S.built.length)return '<span class="empty">Your answer appears here, one beam (one point) at a time.</span>';
+  return ['a','b'].map(k=>{const bs=S.built.filter(b=>b.part===k);return bs.length?`<div style="margin-bottom:10px"><b style="font-family:Barlow Condensed;color:#1d4e89">PART ${MM.parts[k].label}</b><br>${bs.map(b=>`<span class="beam"><b>${b.point.toUpperCase()}</b>${e(b.t)}</span>`).join('')}</div>`:'';}).join('');
+}
+function start(){
+  S={name:document.getElementById('nm')?document.getElementById('nm').value.trim():'',i:0,first:0,built:[],tries:[]};step();
+}
+function intro(){
+  app.innerHTML=`<div class="card" style="max-width:900px;margin:0 auto"><h2>How the workshop runs</h2>
+  <p style="line-height:1.6">The midterm FRQ is worth five points: two for part (a) and three for part (b). Each point is one "beam." At every step you choose the sentence that earns that point. Pick wrong and you'll see exactly why it fails, then try again.</p>
+  <p style="line-height:1.6;margin-top:8px">When the frame is built, you rewrite the whole answer in your own words. Point lights show which ideas your writing contains.</p>
+  <p style="margin-top:12px">Builder: <input type="text" id="nm" placeholder="your name"></p>
+  <details><summary>Read Source 1 first</summary>${MM.sourceHTML()}</details>
+  <button class="btn" id="go">START BUILDING</button></div>`;
+  document.getElementById('go').onclick=start;
+}
+function step(){
+  const st=MM.steps[S.i];const part=MM.parts[st.part];S.tries[S.i]=0;
+  app.innerHTML=`<div class="grid"><div class="card"><div class="steps">${MM.steps.map((_,k)=>`<i class="${k<S.i?'d':k===S.i?'n':''}"></i>`).join('')}</div>
+    <h2>Beam ${S.i+1} of ${MM.steps.length}</h2><div class="prompt"><b>${part.label} ${part.verb}:</b> ${e(part.text)}</div>
+    <div class="q">${e(st.q)}</div><div id="opts">${FH.shuffle(st.opts).map(o=>`<button class="opt" data-ok="${!!o.ok}" data-why="${e(o.why||'')}">${e(o.t)}</button>`).join('')}</div>
+    <div class="why" id="why"></div>
+    <details><summary>Source 1</summary>${MM.sourceHTML()}</details></div>
+    <div class="card"><h2>Blueprint</h2><div class="sheet" id="sheet">${draftHTML()}</div></div></div>`;
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(b,st));
+}
+function pick(b,st){
+  if(b.disabled)return;const why=document.getElementById('why');
+  if(b.dataset.ok==='true'){
+    if(S.tries[S.i]===0)S.first++;
+    b.classList.add('right');app.querySelectorAll('.opt').forEach(x=>x.disabled=true);
+    S.built.push({part:st.part,point:st.point,t:b.textContent});document.getElementById('sheet').innerHTML=draftHTML();
+    why.classList.add('show');why.innerHTML=`<b>Beam set.</b> ${e(MM.key[st.part].find(k=>k.id===st.point).earned)}
+      <br><button class="btn" id="nx">${S.i<MM.steps.length-1?'NEXT BEAM →':'REWRITE IT IN MY OWN WORDS →'}</button>`;
+    document.getElementById('nx').onclick=()=>{S.i++;S.i<MM.steps.length?step():rewrite();};
+  }else{
+    S.tries[S.i]++;b.classList.add('wrong');b.disabled=true;why.classList.add('show');why.innerHTML='<b>That beam fails.</b> '+b.dataset.why+' Try another.';
+  }
+}
+function rewrite(){
+  const saved=FH.load('mm_workshop_ans',{a:'',b:''});
+  app.innerHTML=`<div class="grid"><div class="card"><h2>Your frame</h2><div class="sheet">${draftHTML()}</div>
+    <details><summary>Source 1</summary>${MM.sourceHTML()}</details></div>
+    <div class="card"><h2>Now rewrite it in your own words</h2><p style="font-size:15px;line-height:1.5">On test day you start from a blank page. Write both parts without copying the frame word for word. Keep every point light on.</p>
+    ${['a','b'].map(k=>`<div class="lab">Part ${MM.parts[k].label} ${MM.parts[k].verb} · ${MM.parts[k].pts} pts</div><textarea id="t${k}" placeholder="Part ${MM.parts[k].label} in your own words">${e(saved[k]||'')}</textarea>
+      <div class="lights" id="l${k}"></div><div class="tips" id="p${k}"></div>`).join('')}
+    <button class="btn" id="fin">FINISH AND PRINT</button><button class="btn ghost" id="again">Rebuild from scratch</button></div></div><div class="rep" id="rep"></div>`;
+  const upd=()=>{const out={};['a','b'].forEach(k=>{const v=document.getElementById('t'+k).value;const r=(k==='a'?MM.scoreA:MM.scoreB)(v);out[k]=r;
+    document.getElementById('l'+k).innerHTML=MM.key[k].map((p,i)=>`<div class="light ${r.pts[i]?'on':''}"><i></i>${e(p.short)}</div>`).join('');
+    const frame=S.built.filter(b=>b.part===k).map(b=>b.t).join(' ').toLowerCase().replace(/\s+/g,' ').trim();
+    const copied=v.trim().length>20&&v.toLowerCase().replace(/\s+/g,' ').trim()===frame;
+    document.getElementById('p'+k).innerHTML=(copied?'• That is the frame word for word. Try saying it your way.<br>':'')+r.tips.map(t=>'• '+e(t)).join('<br>');});
+    FH.save('mm_workshop_ans',{a:document.getElementById('ta').value,b:document.getElementById('tb').value});return out;};
+  ['a','b'].forEach(k=>document.getElementById('t'+k).oninput=upd);upd();
+  document.getElementById('again').onclick=intro;
+  document.getElementById('fin').onclick=()=>{const r=upd();const pts=r.a.pts.concat(r.b.pts).reduce((x,y)=>x+y,0);
+    const pct=Math.round((S.first+pts)/10*100);FH.saveBest('mm_workshop',pct);const rep=document.getElementById('rep');rep.style.display='block';
+    rep.innerHTML=`<h2>Answer Workshop report</h2><p>${e(S.name)} · ${FH.today()}</p><p style="font-size:40px;font-family:'Architects Daughter'">${pct}%</p>
+    <p>Beams chosen right on the first try: <b>${S.first} / 5</b> · Point lights on in your rewrite: <b>${pts} / 5</b> (automatic hints, not an official score)</p>
+    <p><b>Part (a) in your words:</b></p><p style="white-space:pre-wrap;background:#eef3fa;padding:8px">${e(document.getElementById('ta').value||'(blank)')}</p>
+    <p><b>Part (b) in your words:</b></p><p style="white-space:pre-wrap;background:#eef3fa;padding:8px">${e(document.getElementById('tb').value||'(blank)')}</p>
+    <p><b>Full-credit samples from the key</b><br>(a) ${e(MM.key.sampleA)}<br>(b) ${e(MM.key.sampleB)}</p>
+    <p class="noprint"><button class="btn" onclick="window.print()">SAVE AS PDF</button></p>`;rep.scrollIntoView({behavior:'smooth'});};
+}
+intro();
+}
+</script>
+</body>
+</html>
