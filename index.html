@@ -167,7 +167,7 @@ footer{text-align:center;padding:0 20px 34px;font-size:13px;color:#6a6152}
       <circle cx="170" cy="70" r="18" fill="#e9b44c" stroke="#23395b" stroke-width="4"/><text x="170" y="77" text-anchor="middle" font-family="Josefin Sans" font-weight="700" font-size="18" fill="#23395b">5</text>
       <path d="M110 4 L118 26 L141 26 L122 40 L129 62 L110 48 L91 62 L98 40 L79 26 L102 26Z" fill="#e9b44c" stroke="#23395b" stroke-width="3" transform="translate(0,-6) scale(1 .7)"/></svg></div>
     <div><span class="ribbon">Special Attraction · Unit 3 midterm FRQ</span><h2>Midterm Mania</h2>
-      <p>The real midterm question: Firewall Rule Analysis, 5 points. Four games built on it: Packet Parade, Jury Room, Five Locks, and Answer Workshop.</p>
+      <p>The real midterm question: Firewall Rule Analysis, 5 points. Practice it three ways: Jury Room, Answer Workshop, and Five Locks.</p>
       <div class="best" data-mm></div></div>
     <span class="go">ENTER MIDTERM MANIA</span>
   </a>
@@ -210,8 +210,8 @@ footer{text-align:center;padding:0 20px 34px;font-size:13px;color:#6a6152}
   window.addEventListener('load',()=>moveTo(pavs[0]));
   window.addEventListener('resize',()=>moveTo(pavs[0]));
   let best={};try{best=JSON.parse(localStorage.getItem('frqfh_best')||'{}');}catch(e){}
-  const mmk=['mm_parade','mm_jury','mm_locks','mm_workshop'].filter(k=>best[k]!=null);
-  const mmEl=document.querySelector('[data-mm]'); if(mmEl&&mmk.length) mmEl.textContent='★ Modes played: '+mmk.length+' of 4';
+  const mmk=['mm_jury','mm_locks','mm_workshop'].filter(k=>best[k]!=null);
+  const mmEl=document.querySelector('[data-mm]'); if(mmEl&&mmk.length) mmEl.textContent='★ Modes played: '+mmk.length+' of 3';
   document.querySelectorAll('[data-best]').forEach(el=>{
     const v=best[el.dataset.best]; if(v!=null) el.textContent='★ Your best: '+v+'%';
   });

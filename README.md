@@ -10,7 +10,7 @@ Five games that teach the AP Cybersecurity free-response question (Device Securi
 | `verb-lock/` | Verb Lock: task-verb game show + firewall-rule lightning rounds |
 | `trap-door/` | Trap Door: 12 chambers of classic point-killers |
 | `mission-clock/` | Mission Clock: full timed FRQ with pacing coach + PDF report |
-| `midterm-mania/` | Midterm Mania: four modes built only on the Unit 3 midterm FRQ (Juniper Lane Books firewall rules): Packet Parade, Jury Room, Five Locks, Answer Workshop. Content lives in `midterm-mania/shared/frq.js`. |
+| `midterm-mania/` | Midterm Mania: modes built only on the Unit 3 midterm FRQ (Juniper Lane Books firewall rules): Jury Room, Five Locks, Answer Workshop. Content lives in `midterm-mania/shared/frq.js`. |
 | `shared/cases.js` | The two practice device cases (sources, parts A–E, rules, model answers) |
 | `shared/common.js` | Helpers (firewall-rule checker, saving, source rendering) |
 

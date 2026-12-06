@@ -134,26 +134,6 @@ window.MM = (function () {
         { t: 'Now the attacker\'s traffic matches Rule 2 first and is denied, while the admin and the customers both connect through Rule 8 at the bottom.', why: 'Rule 2 is an Allow rule and Rule 8 denies everything. This misdescribes the traffic flow.' }] }
   ];
 
-  /* ---------- traffic tests (Packet Parade). want = what the policy requires ---------- */
-  MM.packets = [
-    { id: 'atk22', who: 'Attacker', from: '198.51.100.77', port: 22, svc: 'SSH', want: 'Deny', tier: 'fix', icon: '🦹' },
-    { id: 'adm22', who: 'IT admin', from: '10.0.5.20', port: 22, svc: 'SSH', want: 'Allow', tier: 'fix', icon: '🧑‍💻' },
-    { id: 'cus443', who: 'Customer', from: '72.14.9.30', port: 443, svc: 'HTTPS', want: 'Allow', tier: 'fix', icon: '🛒' },
-    { id: 'out22', who: 'Stranger', from: '203.0.113.99', port: 22, svc: 'SSH', want: 'Deny', tier: 'policy', icon: '🕵️' },
-    { id: 'cus80', who: 'Customer', from: '72.14.9.30', port: 80, svc: 'HTTP', want: 'Deny', tier: 'policy', icon: '🛒' },
-    { id: 'out21', who: 'Stranger', from: '203.0.113.99', port: 21, svc: 'FTP', want: 'Deny', tier: 'policy', icon: '🕵️' },
-    { id: 'atk443', who: 'Attacker', from: '198.51.100.77', port: 443, svc: 'HTTPS', want: 'Deny', tier: 'bonus', icon: '🦹' }
-  ];
-  MM.firstMatch = function (rules, pkt) {
-    for (let i = 0; i < rules.length; i++) {
-      const r = rules[i];
-      const srcOk = r.src === 'ALL' || r.src === pkt.from;
-      const portOk = r.port === 'ALL' || +r.port === pkt.port;
-      if (srcOk && portOk) return i;
-    }
-    return -1; // no match: implicit deny
-  };
-
   /* ---------- point checker (hints only) ---------- */
   const has = (t, re) => re.test(t);
   MM.scoreA = function (text) {
