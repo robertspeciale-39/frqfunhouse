@@ -134,6 +134,58 @@ window.MM = (function () {
         { t: 'Now the attacker\'s traffic matches Rule 2 first and is denied, while the admin and the customers both connect through Rule 8 at the bottom.', why: 'Rule 2 is an Allow rule and Rule 8 denies everything. This misdescribes the traffic flow.' }] }
   ];
 
+  /* ---------- Myth or Fact Dunk Tank. r[0] is the correct reason; the game shuffles. Keep reason lengths close. ---------- */
+  MM.myths = [
+    { s: 'Rule 4 blocks the attacker\'s SSH traffic from 198.51.100.77.', fact: false,
+      r: ['Rule 2 (Allow ALL, port 22) matches the attacker first, so Rule 4 never runs.', 'Rule 4 only covers HTTPS, so SSH on port 22 is outside what it blocks.', 'Rule 8 overrides Rule 4, because the last rule in a list always wins.'] },
+    { s: 'Deny rules always win over allow rules.', fact: false,
+      r: ['The first matching rule wins, whether it allows or denies (EK 3.4.B.2).', 'Deny rules win only when they come from a threat report, like Rule 4.', 'Allow rules always win, which is exactly why Rule 2 lets the attacker in.'] },
+    { s: 'Rule 3 currently has no effect on any traffic.', fact: true,
+      r: ['Rule 2 already allows all SSH, so traffic from 10.0.5.20 matches Rule 2 first.', 'Rule 3 is switched off by the firewall because its source is a private 10.x address.', 'Rule 3 only starts working after Rule 4 has blocked the attacker\'s traffic.'] },
+    { s: 'Deleting Rule 3 would stop the brute-force attack.', fact: false,
+      r: ['Rule 2 would still allow SSH from ALL sources, including 198.51.100.77.', 'Rule 3 is the rule letting the attacker in, so deleting it closes the hole.', 'It would stop the attack, and the admin could keep using Rule 4 instead.'] },
+    { s: 'Moving Rule 4 above Rule 2 would stop the attacker\'s SSH.', fact: true,
+      r: ['The attacker\'s traffic would match Rule 4 first and be denied.', 'Rule 4 would then beat Rule 2 because deny rules always win.', 'Rule 2 would stop matching SSH once it sits below Rule 4.'] },
+    { s: 'Changing Rule 2\'s source from ALL to 10.0.5.20 still lets the admin manage the server.', fact: true,
+      r: ['Admin SSH from 10.0.5.20 would match the narrowed Rule 2 (or Rule 3).', 'The admin would be blocked by Rule 2, but Rule 8 lets admin traffic in later.', 'Rule 4 lets the admin through, because it only denies one IP address.'] },
+    { s: 'Rule 5 meets the company\'s policy.', fact: false,
+      r: ['Rule 5 allows HTTP on port 80, and the policy says HTTPS only.', 'Rule 5 is fine, because HTTP and HTTPS both use port 443.', 'Rule 5 breaks policy because it allows SSH from ALL sources.'] },
+    { s: 'Rule 7 (Deny Telnet) makes the server safer than it would be without it.', fact: false,
+      r: ['Telnet would already be denied by Rule 8, so Rule 7 changes nothing.', 'Telnet is encrypted, so blocking it lowers security instead of raising it.', 'Rule 7 also blocks SSH, so it would lock the admin out of the server.'] },
+    { s: 'Customers can reach the website over HTTPS right now.', fact: true,
+      r: ['Rule 1 allows port 443 from ALL, and it is the first rule checked.', 'Rule 8 allows all inbound traffic that makes it to the bottom.', 'Customers match Rule 5, which allows web traffic on port 443.'] },
+    { s: 'Adding a Rule 9 that denies 198.51.100.77 would stop the attack.', fact: false,
+      r: ['Rule 9 would sit after Rule 2 and Rule 8, so SSH would never reach it.', 'Rule 9 would work, because the newest rules are checked before old ones.', 'Rule 9 would stop it, but only for HTTPS traffic arriving on port 443.'] },
+    { s: 'Rule 2 is the rule that creates the greatest risk to the web server.', fact: true,
+      r: ['It opens SSH to ALL sources, but the policy says only 10.0.5.20 may use SSH.', 'It is the second rule, and rules near the top always carry the most risk.', 'It allows FTP on port 21 from ALL, which the policy says is not needed.'] },
+    { s: 'The attacker at 198.51.100.77 can reach the website on port 443 right now.', fact: true,
+      r: ['Rule 1 allows port 443 from ALL, and it matches before Rule 4.', 'Rule 4 lets the attacker use HTTPS but blocks only SSH traffic.', 'Rule 8 lets through any traffic that Rules 1 to 7 did not match.'] },
+    { s: 'More firewall rules always means more security.', fact: false,
+      r: ['Rules 5 and 6 add exposure, and Rule 7 adds clutter without any effect.', 'More rules is always safer, as long as the deny-all stays at the bottom.', 'Fewer rules is always safer, so this firewall should keep only Rule 8.'] },
+    { s: 'FTP traffic on port 21 is allowed to the server right now.', fact: true,
+      r: ['Rule 6 allows port 21 from ALL before the deny-all in Rule 8.', 'Rule 7 allows FTP, because it only denies Telnet on port 23.', 'Rule 1 allows FTP, because it covers every kind of web service.'] },
+    { s: 'Moving Rule 4 to the top also keeps SSH closed to every other outside IP.', fact: false,
+      r: ['Rule 2 still allows SSH from ALL, so only 198.51.100.77 is blocked.', 'Rule 4 denies every source once it sits at the very top of the list.', 'Rule 8 moves up along with Rule 4 and blocks all the other SSH.'] },
+    { s: 'Rule 8 denies any inbound traffic that no earlier rule matched.', fact: true,
+      r: ['It denies ALL inbound traffic and sits last, so it catches the leftovers.', 'It only denies Telnet, which is why Rule 7 sits right above it.', 'It allows anything that reaches it, unless Rule 4 blocked it first.'] }
+  ];
+
+  /* ---------- Red Pen Editor. earns = points the draft already earns (checked against MM.scoreA/B). ---------- */
+  MM.redpen = [
+    { part: 'a', draft: 'Rule 2, because SSH is risky.', earns: [1, 0],
+      note: 'Names the right rule, but "SSH is risky" is not evidence from Source 1.' },
+    { part: 'a', draft: 'Rule 6 creates the greatest risk because it allows FTP on port 21 from ALL sources, and the policy does not need FTP.', earns: [0, 1],
+      note: 'Accurate evidence, wrong rule. FTP breaks policy, but it does not expose admin access to the attacker.' },
+    { part: 'b', draft: 'Rule 4 is wrong. To fix it, delete Rule 2. Then the attacker\'s SSH reaches Rule 4 and is denied, the admin at 10.0.5.20 still uses Rule 3, and customers still reach HTTPS through Rule 1.', earns: [0, 1, 1],
+      note: '"Rule 4 is wrong" never explains first-match order. Everything after that is solid.' },
+    { part: 'b', draft: 'The firewall checks rules from top to bottom and uses the first match, so the attacker\'s SSH matches Rule 2 before Rule 4. The administrator should fix the rules so the attacker is blocked.', earns: [1, 0, 0],
+      note: 'Great first-match explanation, then "fix the rules" names no change and describes no traffic.' },
+    { part: 'b', draft: 'Because rules are checked in order, the attacker\'s SSH hits Rule 2 first, so Rule 4 is never applied. To fix it, delete Rule 3 so nobody can use SSH. Now the attacker is denied.', earns: [1, 0, 0],
+      note: 'Deleting Rule 3 does not stop the attack (Rule 2 still allows SSH) and would lock out the admin.' },
+    { part: 'b', draft: 'Rules are processed top-down, and the attacker\'s traffic matches Rule 2 (Allow ALL, port 22) before Rule 4. Change Rule 2\'s source to 10.0.5.20. Now the attacker\'s SSH falls to Rule 4 and is denied.', earns: [1, 1, 0],
+      note: 'Only the attacker is covered. Point 3 also needs the admin and the customers.' }
+  ];
+
   /* ---------- point checker (hints only) ---------- */
   const has = (t, re) => re.test(t);
   MM.scoreA = function (text) {

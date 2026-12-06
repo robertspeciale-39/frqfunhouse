@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Red Pen Editor · Midterm Mania</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Libre+Franklin:wght@400;600;800&family=Caveat:wght@600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE newsroom copy desk, sharp · IDEA each flawed answer is a story that missed points; you are the editor with the red pen
+   PICTURE a newsprint galley with red-pen margin notes · COLOUR newsprint, black ink, editor red
+   TYPE DM Serif Display + Libre Franklin + Caveat · LAYOUT masthead, galley left, edit desk right */
+:root{--news:#f3efe4;--news2:#e7e1d1;--ink:#151515;--red:#c1121f;--grey:#6b665c;--ok:#1f7a4c}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Libre Franklin',sans-serif;color:var(--ink);min-height:100vh;background:#d9d3c3}
+a.back{position:fixed;top:10px;left:14px;color:var(--red);font-weight:800;text-decoration:none;z-index:9}
+.mast{background:var(--news);border-bottom:4px double var(--ink);text-align:center;padding:30px 20px 10px}
+.mast h1{font-family:'DM Serif Display';font-size:clamp(44px,7vw,78px);letter-spacing:.01em;line-height:1}
+.mast .dateline{display:flex;justify-content:space-between;max-width:1100px;margin:10px auto 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:4px 0;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.08em}
+.wrap{max-width:1200px;margin:0 auto;padding:20px}
+.desk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.galley,.edit{background:var(--news);border:1px solid #bdb59f;box-shadow:0 8px 24px #0002;padding:22px 24px;position:relative}
+.kicker{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
+.hed{font-family:'DM Serif Display';font-size:28px;line-height:1.1;margin:4px 0 10px}
+.prompt{font-size:15px;line-height:1.5;color:#333;border-left:3px solid var(--ink);padding-left:10px;margin-bottom:14px}
+.copy{font-family:'DM Serif Display';font-size:20px;line-height:1.6;background:#fffdf7;padding:14px 16px;border:1px dashed #bdb59f}
+.margin{font-family:'Caveat';font-size:24px;color:var(--red);margin-top:10px;transform:rotate(-1deg);display:none}
+.margin.show{display:block}
+.pt{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid #d6cfbb;font-size:15px;line-height:1.45}
+.pt input{transform:scale(1.4);margin-top:5px}
+.pt .verdict{font-family:'Caveat';font-size:21px;margin-left:6px}
+.pt .verdict.ok{color:var(--ok)}.pt .verdict.no{color:var(--red)}
+.btn{font-family:'Libre Franklin';font-weight:800;font-size:15px;letter-spacing:.08em;text-transform:uppercase;padding:11px 20px;border:2px solid var(--ink);background:var(--ink);color:var(--news);cursor:pointer;margin-top:12px}
+.btn:hover{background:var(--red);border-color:var(--red)}.btn.ghost{background:transparent;color:var(--ink)}
+textarea{width:100%;min-height:200px;font-family:'DM Serif Display';font-size:19px;line-height:1.6;padding:14px;border:2px solid var(--ink);background:#fffdf7;color:var(--ink)}
+textarea:disabled{background:#eee9db}
+.lights{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.light{display:flex;gap:6px;align-items:center;font-size:13.5px;font-weight:600;border:1px solid var(--ink);padding:5px 9px;background:#fff}
+.light i{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink);background:#fff}
+.light.on{background:#e2f2e8}.light.on i{background:var(--ok)}
+.tips{font-size:14px;color:var(--red);line-height:1.45}
+.meta{font-size:13px;color:var(--grey);margin-top:4px}
+.locked{opacity:.45;pointer-events:none}
+.model{display:none;background:#fff;border-left:4px solid var(--ok);padding:12px 14px;margin-top:12px;line-height:1.55;font-size:15px}
+.model.show{display:block}
+.prog{display:flex;gap:5px;margin-bottom:14px}.prog i{flex:1;height:6px;background:#c9c2ae}.prog i.d{background:var(--ink)}.prog i.n{background:var(--red)}
+.mm-src{font-size:14.5px;line-height:1.5}.mm-src p{margin:6px 0}.mm-src ul{margin:4px 0 8px 22px}.mm-src-h{font-family:'DM Serif Display';font-size:18px}
+.mm-acl{border-collapse:collapse;width:100%;font-family:'IBM Plex Mono';font-size:12.5px;margin:6px 0}.mm-acl th,.mm-acl td{border-bottom:1px solid #bdb59f;padding:3px 5px;text-align:left}
+details summary{cursor:pointer;font-weight:800;margin-top:12px}
+.intro{max-width:880px;margin:0 auto;background:var(--news);padding:26px 30px;box-shadow:0 8px 24px #0002;line-height:1.6}
+.intro h2{font-family:'DM Serif Display';font-size:30px}
+table.rep{width:100%;border-collapse:collapse;margin:10px 0;font-size:14.5px}table.rep td,table.rep th{border-bottom:1px solid #bdb59f;padding:6px;text-align:left}
+input[type=text]{font:16px 'Libre Franklin';padding:6px 8px;border:2px solid var(--ink);background:#fffdf7}
+@media print{body{background:#fff}.back,.noprint,.mast{display:none!important}.intro{box-shadow:none;padding:0;max-width:none}}
+@media(max-width:940px){.desk{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<a class="back noprint" href="../index.html">← Midterm Mania</a>
+<div class="mast"><h1>The Red Pen Editor</h1><div class="dateline"><span>Midterm edition</span><span>Firewall Rule Analysis · 5 points</span><span>Copy desk</span></div></div>
+<div class="wrap" id="app"></div>
+<script src="../../shared/common.js"></script>
+<script src="../shared/frq.js"></script>
+<script>
+{
+const e=FH.esc, app=document.getElementById('app');
+let S;
+const words=t=>(t||'').toLowerCase().match(/[a-z0-9.'/]+/g)||[];
+function changed(a,b){const A=words(a),B=words(b);const n=Math.max(A.length,B.length);let same=0;const used={};A.forEach(w=>used[w]=(used[w]||0)+1);B.forEach(w=>{if(used[w]>0){used[w]--;same++;}});return n-same;}
+function intro(){
+  app.innerHTML=`<div class="intro"><h2>Welcome to the copy desk.</h2>
+  <p>Six student answers to the midterm FRQ came in short on points. For each one you work in two steps.</p>
+  <p><b>1. Diagnose.</b> Check the points the draft already earns, using the answer key. <b>2. Edit.</b> Rewrite the draft until it earns every point. The point lights track your edit, but you decide when the story is ready to file.</p>
+  <p>Good editors keep what works. Fix only what is missing or wrong.</p>
+  <p>Editor: <input type="text" id="nm" placeholder="your name"></p>
+  <details><summary>Read Source 1 first</summary>${MM.sourceHTML()}</details>
+  <button class="btn" id="go">PICK UP THE RED PEN</button></div>`;
+  document.getElementById('go').onclick=()=>{S={name:document.getElementById('nm').value.trim(),i:0,diag:0,diagMax:0,fixed:0,fixMax:0,log:[]};story();};
+}
+function story(){
+  const d=MM.redpen[S.i],part=MM.parts[d.part],law=MM.key[d.part];S.diagDone=false;
+  app.innerHTML=`<div class="prog">${MM.redpen.map((_,k)=>`<i class="${k<S.i?'d':k===S.i?'n':''}"></i>`).join('')}</div>
+  <div class="desk"><div class="galley"><div class="kicker">Story ${S.i+1} of ${MM.redpen.length} · Part ${part.label} ${part.verb} · ${part.pts} pts</div>
+    <div class="hed">Draft as filed</div><div class="prompt">${e(part.text)}</div><div class="copy">${e(d.draft)}</div>
+    <div class="margin" id="margin">${e(d.note)}</div>
+    <div class="kicker" style="margin-top:16px">Step 1 · Diagnose: which points does this draft already earn?</div>
+    ${law.map((k,i)=>`<label class="pt"><input type="checkbox" data-i="${i}"> <span><b>Point ${i+1}.</b> ${e(k.earned)}<span class="verdict" id="v${i}"></span></span></label>`).join('')}
+    <button class="btn" id="diag">CHECK MY DIAGNOSIS</button>
+    <details class="noprint"><summary>Source 1</summary>${MM.sourceHTML()}</details></div>
+  <div class="edit locked" id="edit"><div class="kicker">Step 2 · Edit</div><div class="hed">Your revision</div>
+    <textarea id="ta">${e(d.draft)}</textarea><div class="meta" id="meta">0 words changed</div>
+    <div class="lights" id="lights"></div><div class="tips" id="tips"></div>
+    <button class="btn" id="file">FILE THE STORY</button><div class="model" id="model"></div></div></div>`;
+  document.getElementById('diag').onclick=()=>diagnose(d,law);
+}
+function diagnose(d,law){
+  if(S.diagDone)return;S.diagDone=true;
+  app.querySelectorAll('.pt input').forEach(c=>{const i=+c.dataset.i;const said=c.checked?1:0;const ok=said===d.earns[i];S.diag+=ok?1:0;S.diagMax++;c.disabled=true;
+    const v=document.getElementById('v'+i);v.className='verdict '+(ok?'ok':'no');v.textContent=ok?('✓ Right call: '+(d.earns[i]?'already earned':'missing')):('✗ Not quite: it is '+(d.earns[i]?'already earned':'missing'));});
+  document.getElementById('margin').classList.add('show');document.getElementById('diag').style.display='none';
+  const ed=document.getElementById('edit');ed.classList.remove('locked');const ta=document.getElementById('ta');ta.focus();
+  const upd=()=>{const r=(d.part==='a'?MM.scoreA:MM.scoreB)(ta.value);
+    document.getElementById('lights').innerHTML=law.map((k,i)=>`<div class="light ${r.pts[i]?'on':''}"><i></i>${e(k.short)}</div>`).join('');
+    document.getElementById('tips').innerHTML=r.tips.map(t=>'✎ '+e(t)).join('<br>');
+    document.getElementById('meta').textContent=changed(d.draft,ta.value)+' words changed';return r;};
+  ta.oninput=upd;upd();
+  document.getElementById('file').onclick=()=>{
+    const r=upd();ta.disabled=true;const got=r.pts.reduce((a,b)=>a+b,0);S.fixed+=got;S.fixMax+=law.length;
+    S.log.push({n:S.i+1,part:d.part,before:d.earns.reduce((a,b)=>a+b,0),after:got,of:law.length,changed:changed(d.draft,ta.value),text:ta.value});
+    const m=document.getElementById('model');m.classList.add('show');
+    m.innerHTML=`<b>Filed: ${got} of ${law.length} point lights on</b> (draft started at ${d.earns.reduce((a,b)=>a+b,0)}).<br><br><b>Full-credit version from the key:</b> ${e(d.part==='a'?MM.key.sampleA:MM.key.sampleB)}
+      <br><button class="btn" id="nx">${S.i<MM.redpen.length-1?'NEXT STORY →':'SEE THE EDITION →'}</button>`;
+    document.getElementById('file').style.display='none';
+    document.getElementById('nx').onclick=()=>{S.i++;S.i<MM.redpen.length?story():report();window.scrollTo(0,0);};
+  };
+}
+function report(){
+  const pct=Math.round((S.diag+S.fixed)/(S.diagMax+S.fixMax)*100);FH.saveBest('mm_redpen',pct);
+  app.innerHTML=`<div class="intro"><h2>Today's edition</h2><p>${e(S.name)} · ${FH.today()}</p>
+  <p style="font-family:'DM Serif Display';font-size:48px;color:var(--red)">${pct}%</p>
+  <p>Diagnosis: ${S.diag} of ${S.diagMax} points called correctly · Revisions: ${S.fixed} of ${S.fixMax} point lights on (automatic checker, not an official score)</p>
+  <table class="rep"><tr><th>Story</th><th>Part</th><th>Points before</th><th>After your edit</th><th>Words changed</th></tr>${S.log.map(l=>`<tr><td>${l.n}</td><td>(${l.part})</td><td>${l.before}/${l.of}</td><td>${l.after}/${l.of}</td><td>${l.changed}</td></tr>`).join('')}</table>
+  ${S.log.map(l=>`<p style="margin-top:8px"><b>Story ${l.n} revision:</b></p><p style="white-space:pre-wrap;background:#fffdf7;padding:8px;border:1px dashed #bdb59f">${e(l.text)}</p>`).join('')}
+  <p class="noprint"><button class="btn" onclick="window.print()">SAVE AS PDF</button> <button class="btn ghost" id="again">NEW SHIFT</button></p></div>`;
+  document.getElementById('again').onclick=intro;
+}
+intro();
+}
+</script>
+</body>
+</html>

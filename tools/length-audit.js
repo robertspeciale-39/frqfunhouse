@@ -23,6 +23,7 @@ cases().forEach(c => c.parts.filter(p => p.tiles).forEach(p => ['claim', 'reason
   sets.push({ game: 'Evidence Locker', name: c.name + ' ' + p.label + ' ' + k, lens: p.tiles[k].map(t => t.length), correct: p.tiles.correct[i] }))));
 // Midterm Mania sentence choices
 { const ctx = { window: {} }; vm.createContext(ctx); vm.runInContext(fs.readFileSync(path.join(root, 'midterm-mania/shared/frq.js'), 'utf8'), ctx);
+  ctx.window.MM.myths.forEach(m => sets.push({ game: 'Midterm Mania Dunk Tank', name: m.s.slice(0, 50), lens: m.r.map(x => x.length), correct: 0 }));
   ctx.window.MM.steps.forEach(st => sets.push({ game: 'Midterm Mania Workshop', name: st.q, lens: st.opts.map(o => o.t.length), correct: st.opts.findIndex(o => o.ok) })); }
 const games = {};
 sets.forEach(s => {

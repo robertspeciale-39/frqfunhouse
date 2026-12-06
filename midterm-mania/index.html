@@ -43,7 +43,7 @@ body{font-family:'Nunito',sans-serif;color:var(--ink);min-height:100vh;
 .pts{margin-top:10px;font-weight:900;font-size:14px}
 .go{display:inline-block;margin-top:12px;font-family:'Bangers';font-size:24px;letter-spacing:.06em;background:var(--red);color:#fff;border:4px solid var(--ink);padding:6px 18px;box-shadow:4px 4px 0 var(--ink)}
 .panel:hover .go{background:var(--blue)}
-.panel.soon{cursor:default;opacity:.8}.panel.soon:hover{transform:none;box-shadow:8px 8px 0 var(--ink)}
+.panel:last-child:nth-child(odd){grid-column:1/-1}
 .best{position:absolute;top:12px;right:12px;background:var(--yel);border:3px solid var(--ink);font-weight:900;font-size:13px;padding:3px 8px;display:none}
 .bubble{position:relative;background:#fff;border:4px solid var(--ink);border-radius:26px;padding:14px 20px;margin:30px auto 0;max-width:760px;font-weight:700;font-size:17px;line-height:1.5;text-align:center}
 .bubble:after{content:'';position:absolute;bottom:-22px;left:60px;border:12px solid transparent;border-top:14px solid var(--ink)}
@@ -56,7 +56,7 @@ footer a{color:var(--ink)}
 <div class="page">
   <header class="title">
     <h1>MIDTERM MANIA!</h1>
-    <p>One firewall question. Five points. Three ways to own it, with a fourth on the way.</p>
+    <p>One firewall question. Five points. Five ways to own it.</p>
     <div class="burst">THE REAL<br>MIDTERM FRQ!</div>
   </header>
 
@@ -66,6 +66,17 @@ footer a{color:var(--ink)}
   </details>
 
   <nav class="panels" aria-label="Midterm Mania modes">
+    <a class="panel" href="dunk-tank/index.html">
+      <div class="best" data-best="mm_myth"></div>
+      <div class="art" style="background:#1fa2b3"><svg viewBox="0 0 260 150" aria-hidden="true">
+        <rect x="50" y="78" width="160" height="66" rx="8" fill="#bfe9f2" stroke="#111" stroke-width="4"/><rect x="54" y="98" width="152" height="42" fill="#1d6fd1" opacity=".75"/>
+        <rect x="95" y="58" width="70" height="10" rx="3" fill="#e63946" stroke="#111" stroke-width="3"/><text x="130" y="52" text-anchor="middle" font-size="40">🤠</text>
+        <circle cx="222" cy="40" r="20" fill="#fff" stroke="#111" stroke-width="4"/><circle cx="222" cy="40" r="11" fill="#e63946"/>
+        <text x="40" y="34" font-family="Bangers" font-size="24" fill="#ffd400" stroke="#111" stroke-width="1">MYTH?</text></svg></div>
+      <div class="ptext"><h2>Myth or Fact Dunk Tank</h2><span class="tag">Warm-up · misconceptions</span>
+        <p>Rapid-fire statements about the firewall. Call myth or fact, then pick the reason that proves it. Miss either one and you get dunked.</p>
+        <div class="pts">Trains the misconceptions the key says to reteach, like "deny rules always win."</div><span class="go">STEP RIGHT UP →</span></div>
+    </a>
     <a class="panel" href="jury-room/index.html">
       <div class="best" data-best="mm_jury"></div>
       <div class="art" style="background:#22305a"><svg viewBox="0 0 260 150" aria-hidden="true">
@@ -75,6 +86,26 @@ footer a{color:var(--ink)}
       <div class="ptext"><h2>Jury Room</h2><span class="tag">Score like a Reader · Parts (a) + (b)</span>
         <p>Eleven real-style answers stand trial. You rule on every point using the official key, then write your own answer and judge it the same way.</p>
         <div class="pts">Trains what earns a point, and what only looks like it should.</div><span class="go">ORDER IN THE COURT →</span></div>
+    </a>
+    <a class="panel" href="red-pen/index.html">
+      <div class="best" data-best="mm_redpen"></div>
+      <div class="art" style="background:#f3efe4"><svg viewBox="0 0 260 150" aria-hidden="true">
+        <rect x="40" y="22" width="140" height="110" fill="#fffdf7" stroke="#111" stroke-width="4"/><g stroke="#111" stroke-width="4"><line x1="56" y1="46" x2="160" y2="46"/><line x1="56" y1="68" x2="150" y2="68"/><line x1="56" y1="90" x2="164" y2="90"/><line x1="56" y1="112" x2="120" y2="112"/></g>
+        <path d="M60 64 Q100 80 150 60" fill="none" stroke="#e63946" stroke-width="5"/><text x="168" y="118" font-family="Bangers" font-size="22" fill="#e63946">+1!</text>
+        <g transform="rotate(40 210 70)"><rect x="202" y="10" width="16" height="96" fill="#e63946" stroke="#111" stroke-width="4"/><path d="M202 106 L210 128 L218 106Z" fill="#111"/></g></svg></div>
+      <div class="ptext"><h2>Red Pen Editor</h2><span class="tag">Revise real answers · Parts (a) + (b)</span>
+        <p>Six student answers came in short on points. Diagnose what each one already earns, then edit it until every point lights up.</p>
+        <div class="pts">Trains rereading and fixing your own answer before time runs out.</div><span class="go">GRAB THE PEN →</span></div>
+    </a>
+    <a class="panel" href="answer-workshop/index.html">
+      <div class="best" data-best="mm_workshop"></div>
+      <div class="art" style="background:#1d4e89"><svg viewBox="0 0 260 150" aria-hidden="true">
+        <g stroke="#9cc3ef" stroke-width="1"><path d="M0 30H260M0 60H260M0 90H260M0 120H260M40 0V150M80 0V150M120 0V150M160 0V150M200 0V150M240 0V150"/></g>
+        <rect x="50" y="34" width="120" height="84" fill="#fffdf4" stroke="#111" stroke-width="4"/><g stroke="#1d4e89" stroke-width="4"><line x1="64" y1="56" x2="154" y2="56"/><line x1="64" y1="76" x2="140" y2="76"/><line x1="64" y1="96" x2="148" y2="96"/></g>
+        <g transform="rotate(35 200 70)"><rect x="190" y="14" width="16" height="96" fill="#ffd400" stroke="#111" stroke-width="4"/><path d="M190 110 L198 132 L206 110Z" fill="#f2c9a0" stroke="#111" stroke-width="3"/></g></svg></div>
+      <div class="ptext"><h2>Answer Workshop</h2><span class="tag">Build it · sentence by sentence</span>
+        <p>Construct a full-credit answer one point at a time, see why the wrong sentences fail, then rewrite the whole thing in your own words while the point lights watch.</p>
+        <div class="pts">Trains the structure: name, evidence, first match, change, result.</div><span class="go">START BUILDING →</span></div>
     </a>
     <a class="panel" href="five-locks/index.html">
       <div class="best" data-best="mm_locks"></div>
@@ -87,24 +118,9 @@ footer a{color:var(--ink)}
         <p>Crack the vault one point at a time. Round 1 gives hints, round 2 gives sentence starters, and round 3 is the real 20-minute question with nothing but you.</p>
         <div class="pts">Trains writing the full answer under real exam conditions.</div><span class="go">CRACK THE VAULT →</span></div>
     </a>
-    <a class="panel" href="answer-workshop/index.html">
-      <div class="best" data-best="mm_workshop"></div>
-      <div class="art" style="background:#1d4e89"><svg viewBox="0 0 260 150" aria-hidden="true">
-        <g stroke="#9cc3ef" stroke-width="1"><path d="M0 30H260M0 60H260M0 90H260M0 120H260M40 0V150M80 0V150M120 0V150M160 0V150M200 0V150M240 0V150"/></g>
-        <rect x="50" y="34" width="120" height="84" fill="#fffdf4" stroke="#111" stroke-width="4"/><g stroke="#1d4e89" stroke-width="4"><line x1="64" y1="56" x2="154" y2="56"/><line x1="64" y1="76" x2="140" y2="76"/><line x1="64" y1="96" x2="148" y2="96"/></g>
-        <g transform="rotate(35 200 70)"><rect x="190" y="14" width="16" height="96" fill="#ffd400" stroke="#111" stroke-width="4"/><path d="M190 110 L198 132 L206 110Z" fill="#f2c9a0" stroke="#111" stroke-width="3"/></g></svg></div>
-      <div class="ptext"><h2>Answer Workshop</h2><span class="tag">Build it · sentence by sentence</span>
-        <p>Construct a full-credit answer one point at a time, see why the wrong sentences fail, then rewrite the whole thing in your own words while the point lights watch.</p>
-        <div class="pts">Trains the structure: name, evidence, first match, change, result.</div><span class="go">START BUILDING →</span></div>
-    </a>
-    <div class="panel soon" aria-label="New mode coming soon">
-      <div class="art" style="background:#e9e2cf"><svg viewBox="0 0 260 150" aria-hidden="true"><text x="130" y="100" text-anchor="middle" font-family="Bangers" font-size="84" fill="#111">?</text></svg></div>
-      <div class="ptext"><h2>Coming Soon</h2><span class="tag">New mode in the works</span>
-        <p>A fourth way to practice the midterm question is on its way.</p></div>
-    </div>
   </nav>
 
-  <div class="bubble">Suggested order: Jury Room → Answer Workshop → Five Locks. Finish with Five Locks round 3: that is the closest thing to test day.</div>
+  <div class="bubble">Suggested order: Dunk Tank → Jury Room → Red Pen Editor → Answer Workshop → Five Locks. Finish with Five Locks round 3: that is the closest thing to test day.</div>
   <footer>Unit 3 · Topic 3.4 Protecting Networks: Firewalls · Progress saves only in this browser · <a href="../index.html">More FRQ practice: The FRQ Funhouse</a></footer>
 </div>
 <script src="../shared/common.js"></script>
