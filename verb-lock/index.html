@@ -96,7 +96,7 @@ const WRITES=[
 const app=document.getElementById('app'); let S,TT;
 let actx=null;
 function beep(ok){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type=ok?'triangle':'sawtooth';o.frequency.value=ok?880:140;g.gain.value=.08;o.connect(g);g.connect(actx.destination);o.start();o.frequency.exponentialRampToValueAtTime(ok?1320:90,actx.currentTime+.25);o.stop(actx.currentTime+.3);}catch(e){}}
-function title(){
+function titleScreen(){
   clearInterval(TT);
   app.innerHTML=`<h1>VERB LOCK</h1><div class="tagline">THE TASK-VERB GAME SHOW</div>
   <p class="center" style="font-size:17px">Every FRQ part hides one command word. Lock the verb, then pick the answer that actually obeys it. Speed and streaks pay extra.</p>
@@ -187,9 +187,9 @@ function final(){
   <p class="center">Accuracy <b>${pct}%</b> · Best streak <b>${S.bestStreak}</b> · House record <b>${Math.max(best,S.score)}</b></p>
   <div class="rules">${Object.keys(byVerb).map(v=>`<div><b>${v}</b>${byVerb[v][0]} / ${byVerb[v][1]} answers</div>`).join('')}</div>
   <table class="rep"><tr><th>Round</th><th>Verb locked</th><th>Answer</th></tr>${S.log.map(l=>`<tr><td>${FH.esc(l.part)}</td><td>${l.lock==='-'?'—':l.lock?'✓':'✗'}</td><td>${l.ans?'✓':'✗'}</td></tr>`).join('')}</table>
-  <p class="center noprint" style="margin-top:18px"><button class="btn" onclick="window.print()">SAVE AS PDF</button> <button class="btn alt" onclick="title()">PLAY AGAIN</button></p>`;
+  <p class="center noprint" style="margin-top:18px"><button class="btn" onclick="window.print()">SAVE AS PDF</button> <button class="btn alt" onclick="titleScreen()">PLAY AGAIN</button></p>`;
 }
-title();
+titleScreen();
 </script>
 </body>
 </html>

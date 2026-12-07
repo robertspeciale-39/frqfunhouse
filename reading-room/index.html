@@ -121,7 +121,7 @@ function start(){
   S={name:name.trim(),items:FH.shuffle(ITEMS).slice(0,12),i:0,score:0,max:0,log:[],phase:'stamp',fixI:0,fixScore:0};
   showItem();
 }
-function title(){
+function titleScreen(){
   app.innerHTML=`<h1>POINT <span>/</span> NO POINT</h1><div class="sub">The Reading Room · AP Cybersecurity Device Security Analysis</div>
   <p>Welcome to the Reading. You are an AP Reader. Each folder holds one student response to one part of the FRQ.</p>
   <p><b>Your job:</b> stamp it <b style="color:var(--green)">POINT</b> or <b style="color:var(--red)">NO POINT</b>. If it's NO POINT, name the exact reason, the way a real Reader would.</p>
@@ -185,10 +185,10 @@ function report(){
   <h3 style="font-family:'Special Elite';margin-top:18px">Point-killers to watch in your own writing</h3>
   ${mk.length?'<ul style="margin:8px 0 0 22px">'+mk.map(k=>`<li>${FH.esc(k)}: missed ${missed[k]}×</li>`).join('')+'</ul>':'<p>None missed. You score like a veteran Reader.</p>'}
   <table class="rep"><tr><th>Part</th><th>Official call</th><th>You</th></tr>${S.log.map(l=>`<tr><td>${FH.esc(l.part)}</td><td>${FH.esc(l.truth)}</td><td>${l.got===1?'✓':l.got===.5?'½':'✗'}</td></tr>`).join('')}</table>
-  <p class="noprint" style="margin-top:16px"><button class="btn primary" onclick="window.print()">SAVE AS PDF</button> <button class="btn" onclick="title()">NEW READING</button></p>
+  <p class="noprint" style="margin-top:16px"><button class="btn primary" onclick="window.print()">SAVE AS PDF</button> <button class="btn" onclick="titleScreen()">NEW READING</button></p>
   <p class="noprint" style="font-size:13px;color:#6a5d48">Tip: in the print window, choose "Save as PDF" as the destination.</p>`;
 }
-title();
+titleScreen();
 </script>
 </body>
 </html>

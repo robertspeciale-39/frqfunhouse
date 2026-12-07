@@ -107,7 +107,7 @@ const ROOMS=[
     {t:'Port security on lobby switch ports',safe:1}]}
 ];
 const app=document.getElementById('app'); let S;
-function title(){
+function titleScreen(){
   app.innerHTML=`<h1><small>THE TEMPLE OF</small>TRAP DOOR</h1><div class="orn">✦ ✦ ✦</div>
   <div class="scroll"><p>Twelve chambers stand between you and the Fourteen Points. Each chamber is one part of a real-style FRQ for <b>${CASE}</b>.</p>
   <p style="margin-top:10px">Three doors per chamber. One leads on. Two hide the classic traps that cost students points every year: the hedge, the "Other than" snare, the add-instead-of-modify, the missing entry number, the empty chamber.</p>
@@ -148,9 +148,9 @@ function end(){
   <h3 style="font-family:Cinzel;margin-top:14px">Traps that caught you</h3>
   ${S.traps.length?'<ul style="margin:6px 0 0 24px">'+S.traps.map(t=>`<li>${FH.esc(t)}</li>`).join('')+'</ul>':'<p>None. Not a single trap. The Readers bow to you.</p>'}
   <table class="rep"><tr><th>#</th><th>Part</th><th>Result</th></tr>${S.res.map((r,i)=>`<tr><td>${i+1}</td><td>${FH.esc(ROOMS[i].l)}</td><td>${r?'Safe':'Trap'}</td></tr>`).join('')}</table>
-  <p class="center noprint"><button class="btn" onclick="window.print()">SAVE AS PDF</button> <button class="btn" onclick="title()">${won?'RUN IT AGAIN':'TRY AGAIN'}</button></p></div>`;
+  <p class="center noprint"><button class="btn" onclick="window.print()">SAVE AS PDF</button> <button class="btn" onclick="titleScreen()">${won?'RUN IT AGAIN':'TRY AGAIN'}</button></p></div>`;
 }
-title();
+titleScreen();
 </script>
 </body>
 </html>
